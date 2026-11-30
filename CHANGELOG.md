@@ -13,6 +13,11 @@ Arcade games for RP2350 boards with DVI/HDMI output: Pac-Man, Galaga, Donkey Kon
 
 # Changelog
 
+## v0.3.1
+
+- Includes the changes of v0.3_bl below, which so far were only in pico-bootLoader's SD-card archive.
+- The settings menu now marks SAVE with an asterisk when a DIP switch is changed, as it does for the other settings.
+
 ## v0.3_bl
 
 This version is built for [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader) only, and is included in its SD-card archive. It has no release of its own: without pico-bootLoader, keep using v0.3.
