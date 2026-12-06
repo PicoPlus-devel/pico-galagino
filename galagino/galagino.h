@@ -376,6 +376,9 @@ void gal_menu_set_attract_order(uint32_t seed, uint32_t pos);
 /* Draws the menu. Only redraws when something changed, unless `force`. */
 void gal_menu_render(gal_orient_t orient, uint16_t *fb, int stride, int force);
 
+/* Whether gal_menu_render would draw anything without `force`. */
+int gal_menu_dirty(void);
+
 #ifdef __cplusplus
 }
 #endif

@@ -13,6 +13,11 @@ Arcade games for RP2350 boards with DVI/HDMI output: Pac-Man, Galaga, Donkey Kon
 
 # Changelog
 
+## Next release
+
+- The games now run on an Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor, with sound from the speaker or the headphone jack of the Fruit Jam. *Tate mode* works with the Fruit Jam turned on its side. See [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-galagino#fruit-jam-touch-deck) in the readme.
+- A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
+
 ## v0.3.1
 
 - Includes the changes of v0.3_bl below, which so far were only in pico-bootLoader's SD-card archive.
@@ -99,6 +104,7 @@ Wiring and assembly are the same as for the NES emulator; see the [pico-infonesP
 |:--|:--|
 | Adafruit Metro RP2350 | [picoGalagino_AdafruitMetroRP2350_arm.uf2](https://github.com/PicoPlus-devel/pico-galagino/releases/latest/download/picoGalagino_AdafruitMetroRP2350_arm.uf2) |
 | Adafruit Fruit Jam | [picoGalagino_AdafruitFruitJam_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-galagino/releases/latest/download/picoGalagino_AdafruitFruitJam_arm_piousb.uf2) |
+| Adafruit Fruit Jam with the Fruit Jam Touch Deck | [picoGalagino_AdafruitFruitJamTouchDeck_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-galagino/releases/latest/download/picoGalagino_AdafruitFruitJamTouchDeck_arm_piousb.uf2) |
 | Adafruit Feather RP2350 with TLV320DAC3100 | [picoGalagino_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-galagino/releases/latest/download/picoGalagino_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.uf2) |
 | Waveshare RP2350-PiZero | [picoGalagino_WaveShareRP2350PiZero_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-galagino/releases/latest/download/picoGalagino_WaveShareRP2350PiZero_arm_piousb.uf2) |
 

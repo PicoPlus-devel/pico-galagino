@@ -41,6 +41,7 @@
 #include "tusb.h"
 
 #include "FrensHelpers.h"
+#include "display_sync.h"
 // pico-bootLoader attract mode may start this application when there are arcade sets; Galagino picks the game
 // (bootloader builds only, see pico_shared/attract.h).
 FRENS_ATTRACT_DIRS("/roms/arcade");
@@ -157,7 +158,7 @@ static uint64_t lastFrameUs = 0;
         [MOPT_FONT_COLOR] = 0,                                                          \
         [MOPT_FONT_BACK_COLOR] = 0,                                                     \
         [MOPT_FRUITJAM_VUMETER] = ENABLE_VU_METER,                                      \
-        [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8),                              \
+        [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8 || HW_CONFIG == 19),           \
         [MOPT_DMG_PALETTE] = 0,            /* Game Boy */                               \
         [MOPT_BORDER_MODE] = 0,            /* Game Boy */                               \
         [MOPT_RAPID_FIRE_ON_A] = 1,        /* A fires */                                \
@@ -1131,8 +1132,15 @@ static void __noinline __not_in_flash_func(presentFrame)()
     if (fbWidth != SCREENWIDTH)
         orient = GAL_ORIENT_UPRIGHT_FULL;
 
+    const bool borders = !bordersValid || orient != bordersOrient || (fpsShown && !showFps);
+    // On an SPI LCD (FRENS_LCD) the menu is drawn only once the panel has the last frame, so it
+    // does not tear while it scrolls. Elsewhere display_frame_begin() is always true.
+    const bool menuFrame = state == State::Menu && (borders || gal_menu_dirty());
+    if (menuFrame && !display_frame_begin())
+        return;
+
     bool repaint = false;
-    if (!bordersValid || orient != bordersOrient || (fpsShown && !showFps))
+    if (borders)
     {
         gal_render_borders(orient, fbLine(0), fbWidth);
         bordersValid = true;
@@ -1154,6 +1162,8 @@ static void __noinline __not_in_flash_func(presentFrame)()
         // 16-px column of the tall canvas (64 px in from the screen edge).
         screenText(orient == GAL_ORIENT_UPRIGHT ? 1 : 0, 1, s, rgb(255, 255, 255), rgb(0, 0, 0));
     }
+    if (menuFrame)
+        display_frame_end();
     lastDrawUs = (uint32_t)(Frens::time_us() - t0);
 }
 
