@@ -329,13 +329,18 @@ In the game menu, **up** and **down** select a game, **left** and **right** move
 
 **Attract mode.** After 20 seconds without input, the menu runs on like a reel and starts a game, as in Galagino. The game runs its demonstration for three minutes; then the menu chooses the next one. Every game is shown once, in shuffled order, before any game comes back. Any button stops attract mode; it starts again the next time the game menu is shown.
 
-In a game:
+In a game, **B** on a NES controller fires and **A** is the game's second button; in the games without one, A fires as well. On a controller with four face buttons (SNES, Xbox, PlayStation, Wii Classic), the *Button Layout* setting in the settings menu chooses the buttons, as in pico-infonesPlus. **NES**, the default, uses them as a NES controller: the bottom button fires, the right one is the second button and the left and top ones fire as well. **SNES** uses them as SNES games do: the left button fires, the bottom one is the second button and the right and top ones fire as well. All arcade games share the setting.
+
+| Action | NES controller | Button Layout SNES | Button Layout NES | Keyboard |
+| --- | --- | --- | --- | --- |
+| Fire (Galaga, Dig Dug: pump, 1942, Space Invaders, Phoenix, Star Force, Fantasy, Donkey Kong 3: spray, Time Pilot, Pooyan, Gaplus, Gyruss, Xevious: the zapper); fire in each direction in turn (Vanguard); fire left and right (Tutankham); pepper (BurgerTime); jump (Donkey Kong, Donkey Kong Jr., Bomb Jack, Bump 'n' Jump, Circus Charlie); push ice (Pengo); throw the ball (Mr. Do!); open doors (Mappy); the sword (The Tower of Druaga); the harpoon (Roc'n Rope); the game's button (Eyes, Mr. TNT, Lizard Wizard, Ali Baba, Van-Van Car, Bagman); act (The Glob); right flipper (Pinball Action) | B | Y, A or X | B, Y or X | Z, C or V |
+| Fire as well; in 1942 the loop; in The Glob the elevator; in Scramble and Super Cobra the bombs; in Phoenix the shield; in Pinball Action the left flipper; in Tutankham the flash bomb; in Roc'n Rope the flash; in Xevious the blaster (bombs) | A | B | A | X |
+
+The two layout columns name the buttons as on a SNES controller. On an Xbox pad, SNES Y, B, A and X are X, A, B and Y; on a PlayStation pad they are Square, Cross, Circle and Triangle.
 
 | Controller | Function |
 | --- | --- |
 | D-pad | Joystick |
-| A (or X) | Fire (Galaga, Dig Dug: pump, 1942, Space Invaders, Phoenix, Star Force, Fantasy, Donkey Kong 3: spray, Time Pilot, Pooyan, Gaplus, Gyruss, Xevious: the zapper); fire in each direction in turn (Vanguard); fire left and right (Tutankham); pepper (BurgerTime); jump (Donkey Kong, Donkey Kong Jr., Bomb Jack, Bump 'n' Jump, Circus Charlie); push ice (Pengo); throw the ball (Mr. Do!); open doors (Mappy); the sword (The Tower of Druaga); the harpoon (Roc'n Rope); the game's button (Eyes, Mr. TNT, Lizard Wizard, Ali Baba, Van-Van Car, Bagman); act (The Glob); right flipper (Pinball Action) |
-| B (or Y) | The same as A; in 1942 the loop; in The Glob the elevator; in Scramble and Super Cobra the bombs; in Phoenix the shield; in Pinball Action the left flipper; in Tutankham the flash bomb; in Roc'n Rope the flash; in Xevious the blaster (bombs) |
 | SELECT | Insert a coin (on release) |
 | START | 1 player start |
 | START on a second USB controller | 2 player start |
@@ -346,7 +351,7 @@ Pac-Man, Ms. Pac-Man, Crush Roller, Frogger, Lady Bug and Nibbler have no button
 
 Bomb Jack checks its ROMs and RAM for about 20 seconds after it starts, Xevious for about 10, as the arcade board does, and takes coins only after that. The sound effects of Vanguard, Fantasy and Nibbler (made by SN76477 chips and discrete circuits) and their speech are not emulated; their music is. Neither are the explosion sounds of Gaplus, which its arcade board plays from a recording, and of Xevious, the starfield of Tutankham and the filters of the Konami sound boards.
 
-USB game controllers, NES and SNES controllers on the GPIO ports and the Wii Classic controller are supported, as in the other emulators of this family. A and B both press the fire button. Each has its own rapid fire setting, so one of them can fire single shots and the other fire automatically. The coin is inserted when SELECT is released, and only when no other button was pressed while it was held, so opening the settings menu does not insert a coin. While START is held, A switches the frame rate display (top left, in the border) on or off instead of firing.
+USB game controllers, NES and SNES controllers on the GPIO ports and the Wii Classic controller are supported, as in the other emulators of this family. A USB keyboard plays as a NES controller: the arrow keys are the joystick, **S** is START and **A** is SELECT. Fire and the second button each have their own rapid fire setting, named after the NES controller's buttons: *Rapid Fire on B* for fire and *Rapid Fire on A* for the second button where it fires. So one of them can fire single shots and the other fire automatically; the other buttons that fire do so with single shots. The coin is inserted when SELECT is released, and only when no other button was pressed while it was held, so opening the settings menu does not insert a coin. While START is held, A switches the frame rate display (top left, in the border) on or off, and the other face buttons do nothing.
 
 The DIP switches have Galagino's settings for its six games: an upright cabinet, 1 coin for 1 credit, three lives (Pac-Man, Galaga, Donkey Kong, Frogger, Dig Dug) or two (1942), and the default bonus lives. The other games have MAME's default settings, which are much the same: 1 coin for 1 credit and three lives. The exceptions are Gyruss, which starts with five lives at difficulty 2 of 8, as in GalaginoPlus, The Tower of Druaga, which starts with five lives, and Vanguard and Fantasy, which give 2 credits per coin. The DIP switches of every game can be changed in the settings menu; see [DIP switches](#dip-switches).
 
@@ -381,7 +386,7 @@ Both pictures appear upright once the monitor is turned as described in the tabl
 
 ## Settings menu
 
-**SELECT + START** opens the settings menu. Besides *Tate mode*, it offers the screen mode with or without scanlines (on boards with HSTX output; PicoDVI boards have no scanlines), the FPS overlay, audio on/off, rapid fire on A and on B, the external audio output, the Fruit Jam volume and VU meter, the controller test, BOOTSEL mode and USB drive mode. In a game it also offers *Reset game*, *Quit game*, which returns to the game menu, and the game's [DIP switches](#dip-switches). When started from pico-bootLoader, it also offers *Return to boot loader*. On boards with PSRAM it also offers *Disable PSRAM*.
+**SELECT + START** opens the settings menu. Besides *Tate mode*, it offers the screen mode with or without scanlines (on boards with HSTX output; PicoDVI boards have no scanlines), the FPS overlay, audio on/off, the button layout, rapid fire on A and on B, the external audio output, the Fruit Jam volume and VU meter, the controller test, BOOTSEL mode and USB drive mode. In a game it also offers *Reset game*, *Quit game*, which returns to the game menu, and the game's [DIP switches](#dip-switches). When started from pico-bootLoader, it also offers *Return to boot loader*. On boards with PSRAM it also offers *Disable PSRAM*.
 
 The settings are stored on the SD card in `/settings_ARC.dat`, a file shared by all arcade games of this family. The games have no save states.
 
