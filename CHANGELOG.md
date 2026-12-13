@@ -1,6 +1,6 @@
 # pico-galagino
 
-Arcade games for RP2350 boards with DVI/HDMI output: Pac-Man, Galaga, Donkey Kong, Frogger, Dig Dug, 1942 and more from GalaginoPlus. A port of Galagino by Till Harbaum.
+Arcade games for RP2350 boards with DVI/HDMI output: Pac-Man, Galaga, Donkey Kong, Frogger, Dig Dug, 1942 and more from GalaginoPlus. A port of Galagino by Till Harbaum. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck.
 
 # General Info
 
