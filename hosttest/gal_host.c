@@ -71,9 +71,10 @@
  * with the keyboard, and --wav and --video record what was played.
  *   --scale N      window size, N times the picture (default 3, with --tall 2)
  *   --mute         no sound output; paced on a timer
- * The keys are those of a USB keyboard on the board: arrows joystick, Z (or C)
- * fire, X (or V) fire or the game's second button, A coin (when released),
- * S start; also MAME's 5 coin, 1 start, 2 two player start. A+S leaves a game
+ * The keys are those of a USB keyboard on the board, mapped as on the board
+ * (main.cpp, a keyboard plays as a NES pad): arrows joystick, Z (or C or V)
+ * fire, X fire or the game's second button, A coin (when released), S start;
+ * also MAME's 5 coin, 1 start, 2 two player start. A+S leaves a game
  * for the menu, as SELECT+START and Quit game do on the board. Space pauses,
  * N steps a frame while paused, Tab (held) fast-forwards, F12 dumps the frame
  * on screen, Esc quits. With --tate 1 or 2 the window shows the picture
@@ -488,8 +489,9 @@ static void leave_game(int game, gal_games_t installed, const char *hiscore_dir)
 /* --- live mode: the keyboard as the pad of the cabinet --------------------- */
 
 /* main.cpp's mapInputs() without rapid fire and the START + A frame rate
- * toggle: d-pad joystick, A (or X) fire, B (or Y) fire or the game's second
- * button (1942's loop), START 1 player start. SELECT inserts a coin when it is
+ * toggle, for a NES pad (padRoles() without the SNES button layout): d-pad
+ * joystick, B (or X or Y) fire, A fire or the game's second button (1942's
+ * loop), START 1 player start. SELECT inserts a coin when it is
  * released, unless another button was pressed while it was held; SELECT +
  * START leaves a game (*leave), as the settings menu's Quit game does on the
  * board. After that the keys count again once all are released, or a START
@@ -546,9 +548,9 @@ static uint16_t live_input(uint32_t pad, int *leave)
         in |= GAL_BTN_UP;
     if (pad & HSDL_DOWN)
         in |= GAL_BTN_DOWN;
-    if (pad & (HSDL_A | HSDL_X))
+    if (pad & (HSDL_B | HSDL_X | HSDL_Y))
         in |= GAL_BTN_FIRE;
-    if (pad & (HSDL_B | HSDL_Y))
+    if (pad & HSDL_A)
     {
         if (gal_running() >= 0 && gal_has_extra_button((gal_game_id_t)gal_running()))
             in |= GAL_BTN_EXTRA;

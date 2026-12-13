@@ -634,6 +634,11 @@ static void put_row(gal_orient_t orient, uint16_t *fb, int stride, int y, const 
     memcpy(fb + y * stride + (stride - GAL_W) / 2, line, GAL_W * sizeof(uint16_t));
 }
 
+int gal_menu_dirty(void)
+{
+    return menu.dirty;
+}
+
 void GAL_HOT(gal_menu_render)(gal_orient_t orient, uint16_t *fb, int stride, int force)
 {
     if (!menu.dirty && !force)

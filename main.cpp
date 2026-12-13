@@ -41,6 +41,7 @@
 #include "tusb.h"
 
 #include "FrensHelpers.h"
+#include "display_sync.h"
 // pico-bootLoader attract mode may start this application when there are arcade sets; Galagino picks the game
 // (bootloader builds only, see pico_shared/attract.h).
 FRENS_ATTRACT_DIRS("/roms/arcade");
@@ -157,11 +158,11 @@ static uint64_t lastFrameUs = 0;
         [MOPT_FONT_COLOR] = 0,                                                          \
         [MOPT_FONT_BACK_COLOR] = 0,                                                     \
         [MOPT_FRUITJAM_VUMETER] = ENABLE_VU_METER,                                      \
-        [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8),                              \
+        [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8 || HW_CONFIG == 19),           \
         [MOPT_DMG_PALETTE] = 0,            /* Game Boy */                               \
         [MOPT_BORDER_MODE] = 0,            /* Game Boy */                               \
-        [MOPT_RAPID_FIRE_ON_A] = 1,        /* A fires */                                \
-        [MOPT_RAPID_FIRE_ON_B] = 1,        /* B fires as well (1942: loop) */           \
+        [MOPT_RAPID_FIRE_ON_A] = 1,        /* NES A: fire as well (1942: loop) */       \
+        [MOPT_RAPID_FIRE_ON_B] = 1,        /* NES B: fire */                            \
         [MOPT_AUTO_INSERT_FDS_DISK_A] = 0, /* Famicom Disk System */                    \
         [MOPT_AUTO_SWAP_FDS_DISK] = 0,     /* Famicom Disk System */                    \
         [MOPT_FDS_DISK_SWAP] = 0,          /* Famicom Disk System */                    \
@@ -178,7 +179,7 @@ static uint64_t lastFrameUs = 0;
         [MOPT_MENU_OVERSCAN] = 0, /* shown regardless: listed below the menu colors */  \
         [MOPT_GENESIS_PAD] = 0,   /* Genesis */                                         \
         [MOPT_NES_PALETTE] = 0,   /* NES */                                             \
-        [MOPT_BUTTON_LAYOUT] = 0, /* NES */                                             \
+        [MOPT_BUTTON_LAYOUT] = 1, /* NES or SNES: pads with four face buttons */        \
         [MOPT_TATE_MODE] = 1,     /* the games are vertical */                          \
         [MOPT_DISABLE_PSRAM] = 2, /* showSettingsMenu(true) in the game menu as well */ \
     }
@@ -235,11 +236,7 @@ static inline uint16_t *fbLine(int line)
 
 static inline uint16_t rgb(uint8_t r, uint8_t g, uint8_t b)
 {
-#if HSTX
-    return (uint16_t)(((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
-#else
-    return (uint16_t)(((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4));
-#endif
+    return FRENS_RGB(r, g, b); // RGB555 (HDMI, LCD) or RGB444 (PicoDVI)
 }
 
 // ---------------------------------------------------------------------------
@@ -1131,8 +1128,15 @@ static void __noinline __not_in_flash_func(presentFrame)()
     if (fbWidth != SCREENWIDTH)
         orient = GAL_ORIENT_UPRIGHT_FULL;
 
+    const bool borders = !bordersValid || orient != bordersOrient || (fpsShown && !showFps);
+    // On an SPI LCD (FRENS_LCD) the menu is drawn only once the panel has the last frame, so it
+    // does not tear while it scrolls. Elsewhere display_frame_begin() is always true.
+    const bool menuFrame = state == State::Menu && (borders || gal_menu_dirty());
+    if (menuFrame && !display_frame_begin())
+        return;
+
     bool repaint = false;
-    if (!bordersValid || orient != bordersOrient || (fpsShown && !showFps))
+    if (borders)
     {
         gal_render_borders(orient, fbLine(0), fbWidth);
         bordersValid = true;
@@ -1154,6 +1158,8 @@ static void __noinline __not_in_flash_func(presentFrame)()
         // 16-px column of the tall canvas (64 px in from the screen edge).
         screenText(orient == GAL_ORIENT_UPRIGHT ? 1 : 0, 1, s, rgb(255, 255, 255), rgb(0, 0, 0));
     }
+    if (menuFrame)
+        display_frame_end();
     lastDrawUs = (uint32_t)(Frens::time_us() - t0);
 }
 
@@ -1188,51 +1194,94 @@ static uint32_t nespadGameBits(uint16_t n, uint8_t type)
     return b;
 }
 
-// Every pad source merged into one: the games are played by one player at a
-// time (two players take turns on the same controls).
-static uint32_t readPads(uint16_t wii, uint32_t *pad2)
+// A pad's buttons by role, named as a pad with four face buttons has them in
+// the SNES button layout: Y fires, B is the game's second button or fires as
+// well, A and X fire (see mapInputs()). As they are for a pad with four face
+// buttons in the SNES button layout (snesLayout); else B plays Y, A plays B and
+// Y plays A, so that a NES pad or a keyboard fires with B and has the second
+// button on A. X stays X.
+static uint32_t padRoles(uint32_t bits, bool snesLayout)
 {
     typedef io::GamePadState::Button B;
-    uint32_t b = 0;
+    if (snesLayout)
+        return bits;
+    uint32_t r = bits & ~(uint32_t)(B::A | B::B | B::Y);
+    if (bits & B::B)
+        r |= B::Y;
+    if (bits & B::A)
+        r |= B::B;
+    if (bits & B::Y)
+        r |= B::A;
+    return r;
+}
+
+// Every pad source merged into one: the games are played by one player at a
+// time (two players take turns on the same controls). Returns the pads' own
+// buttons (coin, start, the menus); *roles gets the same by role, which the
+// game plays (padRoles(): the Button Layout setting applies to the pads with
+// four face buttons). *pad2 is the second USB pad, for its START.
+static uint32_t readPads(uint16_t wii, uint32_t *pad2, uint32_t *roles)
+{
+    typedef io::GamePadState::Button B;
+    const bool snesLayout = settings.flags.snesButtonLayout;
+    uint32_t b = 0, g = 0;
+    // One pad: its buttons, and the same by role.
+    auto add = [&b, &g, snesLayout](uint32_t buttons, bool fourFaceButtons) {
+        b |= buttons;
+        g |= padRoles(buttons, snesLayout && fourFaceButtons);
+    };
     auto &gp = io::getCurrentGamePadState(0);
     if (gp.connected)
-        b |= gp.buttons;
+        add(gp.buttons, gp.snesFaceButtons);
     auto &gp2 = io::getCurrentGamePadState(1);
     *pad2 = gp2.connected ? gp2.buttons : 0;
 #if NES_PIN_CLK != -1
-    b |= nespadGameBits(nespad_states_ext[0], nespad_padtype[0]);
+    add(nespadGameBits(nespad_states_ext[0], nespad_padtype[0]), nespad_padtype[0] == NESPAD_TYPE_SNES);
 #endif
 #if NES_PIN_CLK_1 != -1
-    b |= nespadGameBits(nespad_states_ext[1], nespad_padtype[1]);
+    add(nespadGameBits(nespad_states_ext[1], nespad_padtype[1]), nespad_padtype[1] == NESPAD_TYPE_SNES);
 #endif
-    if (wii & (1u << 0)) b |= B::A;
-    if (wii & (1u << 1)) b |= B::B;
-    if (wii & (1u << 2)) b |= B::SELECT;
-    if (wii & (1u << 3)) b |= B::START;
-    if (wii & (1u << 4)) b |= B::UP;
-    if (wii & (1u << 5)) b |= B::DOWN;
-    if (wii & (1u << 6)) b |= B::LEFT;
-    if (wii & (1u << 7)) b |= B::RIGHT;
-    if (wii & (1u << 8)) b |= B::X;
-    if (wii & (1u << 9)) b |= B::Y;
+    uint32_t w = 0;
+    if (wii & (1u << 0)) w |= B::A;
+    if (wii & (1u << 1)) w |= B::B;
+    if (wii & (1u << 2)) w |= B::SELECT;
+    if (wii & (1u << 3)) w |= B::START;
+    if (wii & (1u << 4)) w |= B::UP;
+    if (wii & (1u << 5)) w |= B::DOWN;
+    if (wii & (1u << 6)) w |= B::LEFT;
+    if (wii & (1u << 7)) w |= B::RIGHT;
+    if (wii & (1u << 8)) w |= B::X;
+    if (wii & (1u << 9)) w |= B::Y;
+    add(w, true); // the Wii Classic controller has four, as pico-infonesPlus takes it
+    *roles = g;
     return b;
 }
 
-// Maps the pad onto the cabinet:
-//   d-pad       joystick        A (or X)  fire       B (or Y)  fire, or the game's
-//                                                              second button (1942: loop)
-//   SELECT      coin            START     1 player   START on a second USB pad: 2 players
+// Maps the pad onto the cabinet. The face buttons go by role (padRoles()),
+// named as a pad with four face buttons has them in the SNES button layout:
+//   d-pad       joystick
+//   Y           fire
+//   B           the game's second button (gal_has_extra_button: 1942's loop),
+//               else fire as well
+//   A or X      fire
+// A NES pad or a keyboard plays Y on its B and B on its A, so B fires and A is
+// the second button; so does a pad with four in the NES button layout (the
+// Button Layout setting, NES by default), which fires with its Y as well.
 //
-// A and B both press fire, each with its own rapid fire setting, so one of them
-// can fire single shots and the other automatically. In a game with a second
-// button of its own (gal_has_extra_button: 1942's loop), B is that instead.
+// Y and B, when they fire, each have their own rapid fire setting, named for a
+// NES pad: Rapid Fire on B for Y, on A for B. So one of them can fire single
+// shots and the other automatically. A and X fire single shots.
+//
+// The rest goes by the pad's own buttons:
+//   SELECT      coin            START     1 player   START on a second USB pad: 2 players
 //
 // SELECT doubles as the modifier of SELECT+START (settings menu), so the coin
 // is inserted when SELECT is released, and only if no other button was pressed
 // while it was held. A coin switch is a pulse; it is held for a few frames.
 //
 // START + A toggles the frame rate display, as in the sibling emulators. While
-// START is held, A therefore does not fire.
+// START is held, the face buttons, which may play A on another role, do not
+// play.
 static bool selectUsedAsModifier = false;
 static uint32_t prevButtons = 0;
 static int coinFrames = 0;
@@ -1249,7 +1298,7 @@ static void resetInputs()
     coinFrames = 0;
 }
 
-static uint16_t mapInputs(uint32_t buttons, uint32_t pad2)
+static uint16_t mapInputs(uint32_t buttons, uint32_t roles, uint32_t pad2)
 {
     typedef io::GamePadState::Button B;
     static uint32_t frame = 0;
@@ -1294,19 +1343,22 @@ static uint16_t mapInputs(uint32_t buttons, uint32_t pad2)
     if (buttons & B::DOWN)
         in |= GAL_BTN_DOWN;
 
+    // The face buttons by role, none while START is held (START + A toggles
+    // the frame rate)
+    uint32_t g = roles;
+    if (buttons & B::START)
+        g &= ~(uint32_t)(B::A | B::B | B::X | B::Y);
+
     // Rapid fire: 4 frames pressed, 4 released. Only in a game: in the game
     // menu every pulse would be a new press of fire, which starts a game.
     const bool rapidPhase = gal_running() < 0 || (frame & 4) != 0;
-    if ((buttons & B::X) || ((buttons & B::A) && !(buttons & B::START)))
-    {
-        if (!settings.flags.rapidFireOnA || rapidPhase)
-            in |= GAL_BTN_FIRE;
-    }
-    if (buttons & (B::B | B::Y))
+    if (((g & B::Y) && (!settings.flags.rapidFireOnB || rapidPhase)) || (g & (B::A | B::X)))
+        in |= GAL_BTN_FIRE;
+    if (g & B::B)
     {
         if (gal_running() >= 0 && gal_has_extra_button((gal_game_id_t)gal_running()))
             in |= GAL_BTN_EXTRA;
-        else if (!settings.flags.rapidFireOnB || rapidPhase)
+        else if (!settings.flags.rapidFireOnA || rapidPhase)
             in |= GAL_BTN_FIRE;
     }
     return in;
@@ -1352,11 +1404,7 @@ static void wiipadPoll()
 // ---------------------------------------------------------------------------
 static inline uint32_t displayFrameCounter()
 {
-#if HSTX
-    return hstx_getframecounter();
-#else
-    return dvi_->getFrameCounter();
-#endif
+    return Frens::Video::frameCount();
 }
 
 static void paceFrame(bool init)
@@ -1441,11 +1489,7 @@ static void processPerFrame()
 #endif
 
     nespad_read_start();
-#if HSTX
-    uint32_t count = hstx_getframecounter();
-#else
-    uint32_t count = dvi_->getFrameCounter();
-#endif
+    uint32_t count = Frens::Video::frameCount();
     Frens::blinkLed((count >> 5) & 1);
     nespad_read_finish();
 
@@ -1456,8 +1500,8 @@ static void processPerFrame()
     wii = wiipad_read(); // boards without the Wii port do not link wiipad at all
 #endif
 
-    uint32_t pad2 = 0;
-    uint32_t buttons = readPads(wii, &pad2);
+    uint32_t pad2 = 0, roles = 0;
+    uint32_t buttons = readPads(wii, &pad2, &roles);
 
     // only when pressed, not while still held from the settings menu itself
     const uint32_t settingsCombo = io::GamePadState::Button::SELECT | io::GamePadState::Button::START;
@@ -1512,7 +1556,7 @@ static void processPerFrame()
         return;
     }
 
-    uint16_t in = mapInputs(buttons, pad2);
+    uint16_t in = mapInputs(buttons, roles, pad2);
 #ifdef GALAGINO_AUTOSTART
     {
         // profiling builds: a coin after 15 s (the longest boot, Xevious's, is

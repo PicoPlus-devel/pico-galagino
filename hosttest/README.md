@@ -35,8 +35,8 @@ The keys are those of a USB keyboard on the board:
 | Key | Function |
 |---|---|
 | Arrow keys | Joystick |
-| Z, C | Fire |
-| X, V | Fire, or the game's second button (the loop in 1942) |
+| Z, C, V | Fire |
+| X | Fire, or the game's second button (the loop in 1942) |
 | A | Coin, inserted when the key is released |
 | S | 1 player start |
 | A + S | Leave the game for the game menu (on the board: SELECT + START, then *Quit game*) |

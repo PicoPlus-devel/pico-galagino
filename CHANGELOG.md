@@ -1,6 +1,6 @@
 # pico-galagino
 
-Arcade games for RP2350 boards with DVI/HDMI output: Pac-Man, Galaga, Donkey Kong, Frogger, Dig Dug, 1942 and more from GalaginoPlus. A port of Galagino by Till Harbaum.
+Arcade games for RP2350 boards with DVI/HDMI output: Pac-Man, Galaga, Donkey Kong, Frogger, Dig Dug, 1942 and more from GalaginoPlus. A port of Galagino by Till Harbaum. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck.
 
 # General Info
 
@@ -12,6 +12,12 @@ Arcade games for RP2350 boards with DVI/HDMI output: Pac-Man, Galaga, Donkey Kon
 > An **RP2350** board is required. The original RP2040 (Pico 1) is not supported.
 
 # Changelog
+
+## Next release
+
+- The games now run on an Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor, with sound from the speaker or the headphone jack of the Fruit Jam. *Tate mode* works with the Fruit Jam turned on its side. See [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-galagino#fruit-jam-touch-deck) in the readme.
+- A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
+- **Button layout.** A NES controller now fires with B and uses A for the game's second button (1942: the loop; in the games without one, A fires as well). Controllers with four face buttons follow the new *Button Layout* setting, as in pico-infonesPlus. NES, the default, fires with the bottom button and uses the right one as the second button. SNES fires with Y and uses B as the second button. *Rapid Fire on B* now applies to fire and *Rapid Fire on A* to the second button where it fires.
 
 ## v0.3.1
 
@@ -99,6 +105,7 @@ Wiring and assembly are the same as for the NES emulator; see the [pico-infonesP
 |:--|:--|
 | Adafruit Metro RP2350 | [picoGalagino_AdafruitMetroRP2350_arm.uf2](https://github.com/PicoPlus-devel/pico-galagino/releases/latest/download/picoGalagino_AdafruitMetroRP2350_arm.uf2) |
 | Adafruit Fruit Jam | [picoGalagino_AdafruitFruitJam_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-galagino/releases/latest/download/picoGalagino_AdafruitFruitJam_arm_piousb.uf2) |
+| Adafruit Fruit Jam with the Fruit Jam Touch Deck | [picoGalagino_AdafruitFruitJamTouchDeck_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-galagino/releases/latest/download/picoGalagino_AdafruitFruitJamTouchDeck_arm_piousb.uf2) |
 | Adafruit Feather RP2350 with TLV320DAC3100 | [picoGalagino_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-galagino/releases/latest/download/picoGalagino_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.uf2) |
 | Waveshare RP2350-PiZero | [picoGalagino_WaveShareRP2350PiZero_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-galagino/releases/latest/download/picoGalagino_WaveShareRP2350PiZero_arm_piousb.uf2) |
 
