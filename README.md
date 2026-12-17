@@ -386,7 +386,7 @@ Both pictures appear upright once the monitor is turned as described in the tabl
 
 ## Settings menu
 
-**SELECT + START** opens the settings menu. Besides *Tate mode*, it offers the screen mode with or without scanlines (on boards with HSTX output; PicoDVI boards have no scanlines), the FPS overlay, audio on/off, the button layout, rapid fire on A and on B, the external audio output, the Fruit Jam volume and VU meter, the controller test, BOOTSEL mode and USB drive mode. In a game it also offers *Reset game*, *Quit game*, which returns to the game menu, and the game's [DIP switches](#dip-switches). When started from pico-bootLoader, it also offers *Return to boot loader*. On boards with PSRAM it also offers *Disable PSRAM*.
+**SELECT + START** opens the settings menu. Besides *Tate mode*, it offers the screen mode with or without scanlines (on boards with HSTX output; PicoDVI boards have no scanlines), the FPS overlay, audio on/off, the button layout, rapid fire on A and on B, the external audio output, the volume of the speaker or audio jack on the Fruit Jam, the Feather RP2350 with the TLV320DAC3100 and the Olimex RP2040-PICO-PC (a short tune plays while it is selected), the Fruit Jam VU meter, the controller test, BOOTSEL mode and USB drive mode. In a game it also offers *Reset game*, *Quit game*, which returns to the game menu, and the game's [DIP switches](#dip-switches). When started from pico-bootLoader, it also offers *Return to boot loader*. On boards with PSRAM it also offers *Disable PSRAM*.
 
 The settings are stored on the SD card in `/settings_ARC.dat`, a file shared by all arcade games of this family. The games have no save states.
 
