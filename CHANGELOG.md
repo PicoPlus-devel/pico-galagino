@@ -1,5 +1,7 @@
 # pico-galagino
 
+**v0.4** adds support for the Adafruit Fruit Jam Touch Deck and a *Button Layout* setting, extends the volume setting to more boards, and lets USB controllers recover by themselves when they briefly stop responding.
+
 Arcade games for RP2350 boards with DVI/HDMI output: Pac-Man, Galaga, Donkey Kong, Frogger, Dig Dug, 1942 and more from GalaginoPlus. A port of Galagino by Till Harbaum. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck.
 
 # General Info
