@@ -27,11 +27,7 @@
  */
 
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
-#include <climits>
-#include <malloc.h>
-#include <unistd.h>
 
 #include "pico/stdlib.h"
 #include "hardware/vreg.h"
@@ -158,7 +154,7 @@ static uint64_t lastFrameUs = 0;
         [MOPT_FONT_COLOR] = 0,                                                          \
         [MOPT_FONT_BACK_COLOR] = 0,                                                     \
         [MOPT_FRUITJAM_VUMETER] = ENABLE_VU_METER,                                      \
-        [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8 || HW_CONFIG == 19),           \
+        [MOPT_VOLUME_CONTROL] = FRENS_VOLUME_CONTROL,                                   \
         [MOPT_DMG_PALETTE] = 0,            /* Game Boy */                               \
         [MOPT_BORDER_MODE] = 0,            /* Game Boy */                               \
         [MOPT_RAPID_FIRE_ON_A] = 1,        /* NES A: fire as well (1942: loop) */       \
@@ -1523,7 +1519,7 @@ static void processPerFrame()
         // committed values, so writing again can never persist a cancelled edit.
         FrensSettings::savesettings();
         scaleMode8_7_ = Frens::applyScreenMode(settings.screenMode);
-        EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
+        Frens::setVolume(settings.volumeLevel);
 
         // Without a game there is nothing to return to. Reboot, so a set just
         // copied onto the card in USB drive mode is picked up.
@@ -1654,29 +1650,9 @@ static void processPerFrame()
     }
 }
 
-// The SRAM heap, claimed before initAll(). pico_shared's claimHeap() does this
-// only on boards without PSRAM. With PSRAM (Fruit Jam) the heap stays at the size
-// earlier allocations grew it to, and newlib sbrk's the whole of a new request,
-// rounded up to 4 KB pages: the 8 KB audio ring buffer then failed with 6 KB free
-// at the top of the heap ("Out of memory" at boot). Galagino keeps nothing in the
-// SRAM heap that pico_shared balances against PSRAM, so claiming it is safe here.
-extern "C" char __StackLimit; // end of the heap region (linker script)
-
-static void claimSramHeap()
-{
-    mallopt(M_TRIM_THRESHOLD, INT_MAX);
-    size_t room = (size_t)(&__StackLimit - (char *)sbrk(0)) & ~(size_t)4095;
-    if (room > 4096)
-    {
-        void *volatile block = malloc(room - 256);
-        free(block);
-    }
-}
-
 int main()
 {
     Frens::setClocksAndStartStdio(CPUFreqKHz, VREG_VOLTAGE_1_20);
-    claimSramHeap();
 
     printf("==========================================================================================\n");
     printf("picoGalagino %s\n", SWVERSION);
@@ -1722,9 +1698,8 @@ int main()
     if (!g_available_screen_modes[static_cast<int>(settings.screenMode)])
         settings.screenMode = ScreenMode::NOSCANLINE_1_1;
     scaleMode8_7_ = Frens::applyScreenMode(settings.screenMode);
-    // Apply the saved DAC volume now; otherwise it only takes effect after the
-    // settings menu has been opened and closed. No-op without a TLV320.
-    EXT_AUDIO_SETVOLUME(settings.fruitjamVolumeLevel);
+    // The saved volume, on the DAC or the PWM output (initAll() sets it as well).
+    Frens::setVolume(settings.volumeLevel);
 
 #if WII_PIN_SDA >= 0 and WII_PIN_SCL >= 0
     // after initAll(), so after the DAC: see wiipadPoll()
