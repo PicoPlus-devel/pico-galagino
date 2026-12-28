@@ -1,6 +1,6 @@
 # pico-galagino
 
-**v0.4.1** adds support for the PicoPocket and PicoPocket Royale handhelds.
+**v0.5** adds a graphical menu, with settings that open over the running game, three color themes and a splash screen with a tune.
 
 Arcade games for RP2350 boards with DVI/HDMI output: Pac-Man, Galaga, Donkey Kong, Frogger, Dig Dug, 1942 and more from GalaginoPlus. A port of Galagino by Till Harbaum. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck and the PicoPocket handhelds.
 
@@ -15,16 +15,20 @@ Arcade games for RP2350 boards with DVI/HDMI output: Pac-Man, Galaga, Donkey Kon
 
 # Changelog
 
+## v0.5
+
+- **Settings.** The settings open in a panel, and the game stays visible behind it. The DIP switches of the game have a group of their own. The controller test and USB drive mode have a new look as well, and *System info* shows the version, the board and the free space.
+- **Game menu.** Select now opens the settings in the game menu, as in the other emulators. During a game, Select+Start still opens them.
+- **Themes.** Choose Dark, Light or NES grey with *Theme* in the settings menu.
+- **Splash screen.** A new splash screen, with a short 8-bit tune and a small firework. *Startup tune* in the settings menu turns it off.
+- **Button clicks.** With *Button clicks* in the settings menu, a short click is heard when a button is pressed in the game menu or the settings. It is off by default.
+- **Loading.** The screens shown while the games are looked for or copied into flash have a new look.
+
+See [Graphical menu](https://github.com/PicoPlus-devel/pico-galagino#graphical-menu).
+
 ## v0.4.1
 
 - **PicoPocket and PicoPocket Royale.** The games now run on these handhelds with a Raspberry Pi Pico 2, with their own display, buttons and speaker, standalone or started from pico-bootLoader. The large games are copied into the handheld's flash the first time they start. See [PicoPocket and PicoPocket Royale](https://github.com/PicoPlus-devel/pico-galagino#picopocket-and-picopocket-royale) in the readme.
-
-## v0.4
-
-- The games now run on an Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor, with sound from the speaker or the headphone jack of the Fruit Jam. *Tate mode* works with the Fruit Jam turned on its side. See [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-galagino#fruit-jam-touch-deck) in the readme.
-- A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
-- **Button layout.** A NES controller now fires with B and uses A for the game's second button (1942: the loop; in the games without one, A fires as well). Controllers with four face buttons follow the new *Button Layout* setting, as in pico-infonesPlus. NES, the default, fires with the bottom button and uses the right one as the second button. SNES fires with Y and uses B as the second button. *Rapid Fire on B* now applies to fire and *Rapid Fire on A* to the second button where it fires.
-- **Volume.** *Fruit Jam Volume Control* in the settings menu is now called *Volume* and also sets the level of the Feather RP2350 with the TLV320DAC3100 and the audio jack of the Olimex RP2040-PICO-PC. A short tune plays while it is selected, so you can hear the level.
 
 ## previous changes
 
