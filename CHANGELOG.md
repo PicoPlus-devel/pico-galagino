@@ -20,7 +20,7 @@ Arcade games for RP2350 boards with DVI/HDMI output: Pac-Man, Galaga, Donkey Kon
 - **Settings.** The settings open in a panel, and the game stays visible behind it. The DIP switches of the game have a group of their own. The controller test and USB drive mode have a new look as well, and *System info* shows the version, the board and the free space.
 - **Game menu.** Select now opens the settings in the game menu, as in the other emulators. During a game, Select+Start still opens them.
 - **Themes.** Choose Dark, Light or NES grey with *Theme* in the settings menu.
-- **Splash screen.** A new splash screen, with a short 8-bit tune and a small firework. *Startup tune* in the settings menu turns it off.
+- **Splash screen.** A new splash screen, with a game playing on the arcade cabinet, a short 8-bit tune and a small firework. *Startup tune* in the settings menu turns it off.
 - **Button clicks.** With *Button clicks* in the settings menu, a short click is heard when a button is pressed in the game menu or the settings. It is off by default.
 - **Loading.** The screens shown while the games are looked for or copied into flash have a new look.
 

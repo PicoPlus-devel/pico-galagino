@@ -416,6 +416,7 @@ The settings are stored on the SD card in `/settings_ARC.dat`, a file shared by 
 <img src="docs/screenshots/graphical-menu.png" alt="The splash screen, the settings over a running game, the game's DIP switches and a message in the Light theme">
 
 - The settings and the messages have the same look, with the colors selected with **Theme** in the settings menu: *Dark*, *Light* or *NES grey*. The settings open in a panel; during a game, the game remains visible around and through it.
+- The monitor of the cabinet on the splash screen shows a title screen and a few seconds of the game, repeated for as long as the splash screen is shown.
 - A short tune is played with the splash screen, and the line under the title ends in a firework on its last chord. The game menu then appears. The tune starts 4 seconds after the video signal, because a monitor needs a few seconds before it shows a picture. Any button closes the splash screen and ends the tune. The tune can be turned off with **Startup tune** in the settings menu. The splash screen is not shown when the emulator is started from pico-bootLoader.
 - With **Button clicks** in the settings menu, a short click is heard when a button is pressed in the game menu or the settings. It is off by default.
 - **System info** in the settings menu shows the version, the board the program was built for, a QR code that links to this repository, and the available space and size of the SD card, the flash memory, the internal SRAM and PSRAM.
@@ -550,7 +551,7 @@ tools/capture_footage.sh ~/roms/arcade /tmp/gal_footage
 tools/mkartwork.py --footage /tmp/gal_footage --bootloader ../pico-bootLoader/emu/assets
 ```
 
-The picture of the splash screen (`splash_picture.h`) is made from `assets/SplashPicture.png` with pico_shared's `tools/mkpicture8.py`.
+The picture of the splash screen (`splash_picture.h`) is made from `assets/SplashPicture.png` with pico_shared's `tools/mkpicture8.py`. The moving picture on the cabinet's monitor is made by the same tool from frames of Pac-Man, captured with the host harness.
 
 ### Host test harness
 
