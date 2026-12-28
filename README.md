@@ -409,13 +409,14 @@ Both pictures appear upright once the monitor is turned as described in the tabl
 
 The settings are stored on the SD card in `/settings_ARC.dat`, a file shared by all arcade games of this family. The games have no save states.
 
-**Disable PSRAM** is a testing aid: set to **YES** and saved, it restarts the board, which then runs as a board without PSRAM, so the large games are copied into flash the first time they are started. Set it to **NO** to return to normal. The setting is stored in the flash of the board, not on the SD card, and a firmware update can reset it to **NO**.
+**Disable PSRAM** is a testing aid: set to **YES**, it restarts the board when the settings are closed. The board then runs as a board without PSRAM, so the large games are copied into flash the first time they are started. Set it to **NO** to return to normal. The setting is stored in the flash of the board, not on the SD card, and a firmware update can reset it to **NO**.
 
 ### Graphical menu
 
 <img src="docs/screenshots/graphical-menu.png" alt="The splash screen, the settings over a running game, the game's DIP switches and a message in the Light theme">
 
 - The settings and the messages have the same look, with the colors selected with **Theme** in the settings menu: *Dark*, *Light* or *NES grey*. The settings open in a panel; during a game, the game remains visible around and through it.
+- Changed settings are saved when the settings are closed, also when that is done with an entry such as *Reset Game*. **UNDO** takes back the changes made since the settings were opened, and **DEFAULT** restores the default values; SELECT goes to these two buttons. A change that restarts the board or the game asks for confirmation first.
 - The monitor of the cabinet on the splash screen shows a title screen and a few seconds of the game, repeated for as long as the splash screen is shown.
 - A short tune is played with the splash screen, and the line under the title ends in a firework on its last chord. The game menu then appears. The tune starts 4 seconds after the video signal, because a monitor needs a few seconds before it shows a picture. Any button closes the splash screen and ends the tune. The tune can be turned off with **Startup tune** in the settings menu. The splash screen is not shown when the emulator is started from pico-bootLoader.
 - With **Button clicks** in the settings menu, a short click is heard when a button is pressed in the game menu or the settings. It is off by default.
@@ -425,9 +426,9 @@ The settings are stored on the SD card in `/settings_ARC.dat`, a file shared by 
 
 While a game is running, the settings menu also lists the DIP switches of that game, at most eight rows, under a heading of their own. They do not appear in the game menu.
 
-- **SAVE** with a changed switch restarts the game, as the game reads its switches when it starts. The game in progress is lost; the high score table is kept. **SAVE** without a changed switch does not restart the game.
-- **CANCEL** leaves the switches as they were.
-- **DEFAULT** selects the values shown in bold below, which take effect when saved. These are the settings the game has when nothing was changed. In Galaga and Dig Dug, demo sounds are off by default, as in Galagino; MAME's default is on.
+- A changed switch restarts the game when the settings are closed, as the game reads its switches when it starts. The menu asks for confirmation first, because the game in progress is lost. The high score table is kept.
+- **UNDO** leaves the switches as they were.
+- **DEFAULT** selects the values shown in bold below. These are the settings the game has when nothing was changed. In Galaga and Dig Dug, demo sounds are off by default, as in Galagino; MAME's default is on.
 
 | Setting | Pac-Man | Galaga | Donkey Kong | Dig Dug |
 | --- | --- | --- | --- | --- |

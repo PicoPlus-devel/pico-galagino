@@ -134,9 +134,9 @@ extern const uint8_t gal_konami_coin_values[16];
 
 /* A row of a table of DIP switches. The help line is at most 40 characters. */
 #define GAL_DIP_ROW(label, text, port, mask, names, values) \
-    {label, text ". Saving restarts game", port, mask, sizeof(values), names, values}
+    {label, text ". Restarts the game", port, mask, sizeof(values), names, values}
 #define KONAMI_COINAGE_ROW(port) \
-    {"Coinage", "Coins per credit. Saving restarts game", port, 0x0f, 16, gal_konami_coin_names, gal_konami_coin_values}
+    {"Coinage", "Coins per credit. Restarts the game", port, 0x0f, 16, gal_konami_coin_names, gal_konami_coin_values}
 
 typedef struct
 {
