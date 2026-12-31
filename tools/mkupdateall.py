@@ -74,14 +74,29 @@ def render_entry(e, indent='    '):
     return '\n'.join(lines)
 
 
-def render_file(doc):
-    out = ['{']
-    out.append('  "databases": [%s],' % ', '.join(json.dumps(d) for d in doc['databases']))
-    out.append('  "cores": [')
-    out.append(',\n'.join(render_entry(e) for e in doc['cores']))
-    out.append('  ]')
-    out.append('}')
-    return '\n'.join(out) + '\n'
+def split_cores(text):
+    """The file's lines before the "cores" entries, the entries' texts (each
+    without its trailing comma) and the lines after them."""
+    lines = text.split('\n')
+    try:
+        start = lines.index('  "cores": [') + 1
+    except ValueError:
+        raise SystemExit('no "cores": [ line found')
+    end = start
+    while end < len(lines) and not lines[end].startswith('  ]'):
+        end += 1
+    blocks, cur = [], None
+    for line in lines[start:end]:
+        if line == '    {':
+            cur = [line]
+        elif cur is not None:
+            cur.append(line.rstrip(',') if line in ('    },', '    }') else line)
+            if line in ('    },', '    }'):
+                blocks.append('\n'.join(cur))
+                cur = None
+        elif line.strip():
+            raise SystemExit('unexpected line in "cores": %r' % line)
+    return lines[:start], blocks, lines[end:]
 
 
 def main():
@@ -92,31 +107,40 @@ def main():
         return
     path = args[0]
     text = open(path, encoding='utf-8').read()
-    doc = json.loads(text)
-    if render_file(doc) != text:
-        raise SystemExit('%s is not in the layout this script writes; not touching it' % path)
+    before = json.loads(text)
+    head, blocks, tail = split_cores(text)
+    entries = [json.loads(b) for b in blocks]
+    if entries != before['cores']:
+        raise SystemExit('%s: the "cores" entries are not laid out as this script expects; not touching it' % path)
 
-    cores = doc['cores']
-    where = {c['destination']: i for i, c in enumerate(cores)}
-    last = max((where[g['destination']] for g in games if g['destination'] in where), default=len(cores) - 1)
+    where = {e['destination']: i for i, e in enumerate(entries)}
+    last = max((where[g['destination']] for g in games if g['destination'] in where), default=len(entries) - 1)
     added = 0
     for g in games:
         if g['destination'] in where:
-            old = cores[where[g['destination']]]
-            g = dict(g, id=old['id'])  # keep ids others rely on
-            cores[where[g['destination']]] = g
+            i = where[g['destination']]
+            g = dict(g, id=entries[i]['id'])  # keep ids others rely on
+            entries[i], blocks[i] = g, render_entry(g)
         else:
             last += 1
-            cores.insert(last, g)
-            where = {c['destination']: i for i, c in enumerate(cores)}
+            entries.insert(last, g)
+            blocks.insert(last, render_entry(g))
+            where = {e['destination']: i for i, e in enumerate(entries)}
             added += 1
-    ids = [c['id'] for c in cores]
-    dup = set(i for i in ids if ids.count(i) > 1)
-    if dup:
-        raise SystemExit('duplicate ids: ' + ', '.join(sorted(dup)))
-    new_text = render_file(doc)
-    open(path, 'w', encoding='utf-8').write(new_text)
-    print('%s: %d games, %d added, %d entries in all' % (path, len(games), added, len(cores)))
+    ids = [e['id'] for e in entries]
+    if len(ids) != len(set(ids)):
+        raise SystemExit('duplicate ids: %s' % sorted(i for i in set(ids) if ids.count(i) > 1))
+
+    out = '\n'.join(head) + '\n' + ',\n'.join(blocks) + '\n' + '\n'.join(tail)
+    ours = {g['destination'] for g in games}
+
+    def others(doc):
+        return dict(doc, cores=[e for e in doc['cores'] if e['destination'] not in ours])
+
+    if others(json.loads(out)) != others(before):
+        raise SystemExit('internal error: the rest of the file would change')
+    open(path, 'w', encoding='utf-8').write(out)
+    print('%s: %d games, %d added, %d entries in all' % (path, len(games), added, len(entries)))
 
 
 if __name__ == '__main__':

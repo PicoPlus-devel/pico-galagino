@@ -198,6 +198,8 @@ int gal_layout_pixel(const uint8_t *rom, const gal_layout_t *l, int n, int x, in
 static inline int rot_pixel(const uint8_t *rom, const gal_layout_t *l, int n, int rot, int ux, int uy)
 {
     const int s = l->w;
+    if (rot == GAL_ROT0)
+        return gal_layout_pixel(rom, l, n, ux, uy);
     return (rot == GAL_ROT90) ? gal_layout_pixel(rom, l, n, uy, s - 1 - ux)
                               : gal_layout_pixel(rom, l, n, s - 1 - uy, ux);
 }

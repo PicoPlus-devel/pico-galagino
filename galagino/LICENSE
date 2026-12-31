@@ -1,4 +1,4 @@
-The files in this directory come from four sources.
+The files in this directory come from five sources.
 
 1. Galagino by Till Harbaum (https://github.com/harbaum/galagino, main at
    commit cdd21cdf6e1b), published under the GNU General Public License v3.0
@@ -118,6 +118,24 @@ The files in this directory come from four sources.
      gal_port.h, romload.c, romload.h (romload.c generalised from
      pico-mooncresta); hosttest/flash_test.c and tools/mkupdateall.py outside
      this directory
+
+5. pico-bootLoader-extra by Jose (SolverTwins)
+   (https://github.com/SolverTwins/pico-bootLoader-extra, branch v0.9.5 at
+   commit 2f20d44, pico-konami), published under the GNU General Public
+   License v3.0:
+
+     game_konami8.c              twelve games on Konami's 8-bit boards; changed
+                                 for this port: the flipped screen of Road
+                                 Fighter, the buffers in the arena
+     vlm5030.c, vlm5030.h        the Sanyo VLM5030 speech chip
+     data/sbasketb_logo.h        unchanged
+     the ROM tables of these games in gal_games.c
+
+   They follow MAME (BSD-3-Clause licence below): src/mame/konami/gberet.cpp,
+   yiear.cpp, trackfld.cpp, hyperspt.cpp, mikie.cpp, tp84.cpp, shaolins.cpp,
+   pingpong.cpp, sbasketb.cpp and jailbrek.cpp, and
+   src/devices/sound/vlm5030.cpp (Tatsuyuki Satoh). The other logos of these
+   games are made from their title screens by tools/mklogos.py.
 
 --------------------------------------------------------------------------------
 

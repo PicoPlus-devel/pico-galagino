@@ -73,6 +73,18 @@
 #include "data/gaplus_logo.h"
 #include "data/gyruss_logo.h"
 #include "data/xevious_logo.h"
+#include "data/gberet_logo.h"
+#include "data/hyperspt_logo.h"
+#include "data/jailbrek_logo.h"
+#include "data/pingpong_logo.h"
+#include "data/mikie_logo.h"
+#include "data/mrgoemon_logo.h"
+#include "data/roadf_logo.h"
+#include "data/shaolins_logo.h"
+#include "data/sbasketb_logo.h"
+#include "data/tp84_logo.h"
+#include "data/trackfld_logo.h"
+#include "data/yiear_logo.h"
 
 #define LOGO_H 96
 #define ATTRACT_FRAMES (20 * 60)
@@ -103,7 +115,13 @@ static const unsigned short *const logos[GAL_GAME_COUNT] = {
     [GAL_GAME_ROCNROPE] = rocnrope_logo,   [GAL_GAME_CIRCUSC] = circusc_logo,
     [GAL_GAME_MAPPY] = mappy_logo,         [GAL_GAME_TODRUAGA] = todruaga_logo,
     [GAL_GAME_GAPLUS] = gaplus_logo,       [GAL_GAME_GYRUSS] = gyruss_logo,
-    [GAL_GAME_XEVIOUS] = xevious_logo,
+    [GAL_GAME_XEVIOUS] = xevious_logo,     [GAL_GAME_GBERET] = gberet_logo,
+    [GAL_GAME_HYPERSPT] = hyperspt_logo,   [GAL_GAME_JAILBREK] = jailbrek_logo,
+    [GAL_GAME_PINGPONG] = pingpong_logo,   [GAL_GAME_MIKIE] = mikie_logo,
+    [GAL_GAME_MRGOEMON] = mrgoemon_logo,   [GAL_GAME_ROADF] = roadf_logo,
+    [GAL_GAME_SHAOLINS] = shaolins_logo,   [GAL_GAME_SBASKETB] = sbasketb_logo,
+    [GAL_GAME_TP84] = tp84_logo,           [GAL_GAME_TRACKFLD] = trackfld_logo,
+    [GAL_GAME_YIEAR] = yiear_logo,
 };
 
 /* A logo is run-length coded: after the marker word, literal pixels, or the

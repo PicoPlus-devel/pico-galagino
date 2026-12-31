@@ -1,6 +1,6 @@
 # pico-galagino
 
-**pico-galagino** runs 47 arcade games of the late 1970s and early 1980s on RP2350-based microcontroller boards, with video and audio over DVI/HDMI, among them **Pac-Man**, **Galaga**, **Donkey Kong**, **Frogger**, **Dig Dug**, **1942**, **Space Invaders**, **Mr. Do!**, **BurgerTime**, **Time Pilot**, **Mappy** and **Xevious**; [Game data](#game-data) lists them all. Besides HDMI, LCD screens are supported, starting with the [Fruit Jam Touch Deck](#fruit-jam-touch-deck) and the [PicoPocket handhelds](#picopocket-and-picopocket-royale). It is a port of [Galagino](https://github.com/harbaum/galagino) by Till Harbaum, an emulator of arcade games for the ESP32, and of its fork [GalaginoPlus](https://github.com/VirtualClaudioBoy/GalaginoPlus), with CPU cores from [MAME](https://www.mamedev.org/) and GalaginoPlus. A game is chosen from Galagino's menu of game logos at start-up.
+**pico-galagino** runs 59 arcade games of the late 1970s to the mid-1980s on RP2350-based microcontroller boards, with video and audio over DVI/HDMI, among them **Pac-Man**, **Galaga**, **Donkey Kong**, **Frogger**, **Dig Dug**, **1942**, **Space Invaders**, **Mr. Do!**, **BurgerTime**, **Time Pilot**, **Mappy**, **Xevious**, **Track & Field** and **Green Beret**; [Game data](#game-data) lists them all. Besides HDMI, LCD screens are supported, starting with the [Fruit Jam Touch Deck](#fruit-jam-touch-deck) and the [PicoPocket handhelds](#picopocket-and-picopocket-royale). It is a port of [Galagino](https://github.com/harbaum/galagino) by Till Harbaum, an emulator of arcade games for the ESP32, and of its fork [GalaginoPlus](https://github.com/VirtualClaudioBoy/GalaginoPlus), with CPU cores from [MAME](https://www.mamedev.org/) and GalaginoPlus. A game is chosen from Galagino's menu of game logos at start-up.
 
 It uses the same menu, display, audio and controller framework as this family of emulators:
 
@@ -45,7 +45,7 @@ The [graphical menu](#graphical-menu) of the program:
   </tr>
 </table>
 
-The game menu and the 47 games, in the order of [Game data](#game-data), as the emulator draws them, at twice the original size, with *Tate mode* off. For the two tate orientations, see [Display and tate mode](#display-and-tate-mode).
+The game menu and the 59 games, in the order of [Game data](#game-data), as the emulator draws them, at twice the original size, with *Tate mode* off. For the two tate orientations, see [Display and tate mode](#display-and-tate-mode).
 
 <table>
   <tr>
@@ -208,13 +208,53 @@ The game menu and the 47 games, in the order of [Game data](#game-data), as the 
     <td align="center">Gyruss</td>
     <td align="center">Xevious</td>
   </tr>
+  <tr>
+    <td><img width="320" alt="Green Beret: the soldier on the first bridge, attacked from both sides" src="docs/screenshots/gberet.png" /></td>
+    <td><img width="320" alt="Hyper Sports: skeet shooting, the shooter waiting for the first target" src="docs/screenshots/hyperspt.png" /></td>
+    <td><img width="320" alt="Jail Break: a police officer in a street with escaped convicts" src="docs/screenshots/jailbrek.png" /></td>
+  </tr>
+  <tr>
+    <td align="center">Green Beret</td>
+    <td align="center">Hyper Sports</td>
+    <td align="center">Jail Break</td>
+  </tr>
+  <tr>
+    <td><img width="320" alt="Konami's Ping-Pong: the table with the two bats" src="docs/screenshots/pingpong.png" /></td>
+    <td><img width="320" alt="Mikie: the class room with the pupils at their desks and the teacher" src="docs/screenshots/mikie.png" /></td>
+    <td><img width="320" alt="Mr. Goemon: Goemon in mid-air, swinging his pipe" src="docs/screenshots/mrgoemon.png" /></td>
+  </tr>
+  <tr>
+    <td align="center">Konami's Ping-Pong</td>
+    <td align="center">Mikie</td>
+    <td align="center">Mr. Goemon</td>
+  </tr>
+  <tr>
+    <td><img width="320" alt="Road Fighter: the red car on a forking road at 337 km/h" src="docs/screenshots/roadf.png" /></td>
+    <td><img width="320" alt="Shao-lin's Road: the temple with its three floors, a kick scoring 1000 points" src="docs/screenshots/shaolins.png" /></td>
+    <td><img width="320" alt="Super Basketball: the players around the centre circle" src="docs/screenshots/sbasketb.png" /></td>
+  </tr>
+  <tr>
+    <td align="center">Road Fighter</td>
+    <td align="center">Shao-lin's Road</td>
+    <td align="center">Super Basketball</td>
+  </tr>
+  <tr>
+    <td><img width="320" alt="Time Pilot '84: the ship among tanks and aircraft over a city" src="docs/screenshots/tp84.png" /></td>
+    <td><img width="320" alt="Track &amp; Field: the long jump, taken off at 42 degrees" src="docs/screenshots/trackfld.png" /></td>
+    <td><img width="320" alt="Yie Ar Kung-Fu: Oolong hits Buchu" src="docs/screenshots/yiear.png" /></td>
+  </tr>
+  <tr>
+    <td align="center">Time Pilot '84</td>
+    <td align="center">Track &amp; Field</td>
+    <td align="center">Yie Ar Kung-Fu</td>
+  </tr>
 </table>
 
 ***
 
 ## GalaginoPlus
 
-pico-galagino follows [GalaginoPlus](https://github.com/VirtualClaudioBoy/GalaginoPlus) by VirtualClaudioBoy, a fork of Galagino with 48 games, and plays 47 of them. Scrambled Egg is left out: its set is not available from the source updateAll downloads from. Phoenix and Moon Cresta use the same folders and sets as [pico-phoenix](https://github.com/PicoPlus-devel/pico-phoenix) and [pico-mooncresta](https://github.com/PicoPlus-devel/pico-mooncresta).
+pico-galagino follows [GalaginoPlus](https://github.com/VirtualClaudioBoy/GalaginoPlus) by VirtualClaudioBoy, a fork of Galagino with 48 games, and plays 47 of them. Scrambled Egg is left out: its set is not available from the source updateAll downloads from. The twelve Konami games after Xevious in [Game data](#game-data), from Green Beret to Yie Ar Kung-Fu, are not in GalaginoPlus: they were made by Jose ([SolverTwins](https://github.com/SolverTwins)) for his [pico-bootLoader-extra](https://github.com/SolverTwins/pico-bootLoader-extra). Phoenix and Moon Cresta use the same folders and sets as [pico-phoenix](https://github.com/PicoPlus-devel/pico-phoenix) and [pico-mooncresta](https://github.com/PicoPlus-devel/pico-mooncresta).
 
 ***
 
@@ -271,6 +311,18 @@ Each game needs one MAME ROM set, the same set Galagino is built from. Copy each
 | Gaplus | `galaga3` (Galaga 3), a clone of `gaplus` | `gaplus.zip` (merged) | `/roms/arcade/GAPLUS` | 19 |
 | Gyruss | `gyruss` (Konami) | `gyruss.zip` | `/roms/arcade/GYRUSS` | 15 |
 | Xevious | `xevious` (Namco) | `xevious.zip` | `/roms/arcade/XEVIOUS` | 26 |
+| Green Beret | `gberet` | `gberet.zip` | `/roms/arcade/GREENBERET` | 11 |
+| Hyper Sports | `hyperspt` | `hyperspt.zip` | `/roms/arcade/HYPERSPORTS` | 24 |
+| Jail Break | `jailbrek` | `jailbrek.zip` | `/roms/arcade/JAILBREAK` | 13 |
+| Konami's Ping-Pong | `pingpong` | `pingpong.zip` | `/roms/arcade/PINGPONG` | 7 |
+| Mikie | `mikie` | `mikie.zip` | `/roms/arcade/MIKIE` | 14 |
+| Mr. Goemon | `mrgoemon` | `mrgoemon.zip` | `/roms/arcade/MRGOEMON` | 8 |
+| Road Fighter | `roadf` (set 1) | `roadf.zip` | `/roms/arcade/ROADFIGHTER` | 16 |
+| Shao-lin's Road | `shaolins` (set 1), a clone of `kicker` | `kicker.zip` (merged) or `shaolins.zip` | `/roms/arcade/SHAOLINSROAD` | 12 |
+| Super Basketball | `sbasketb` (version I) | `sbasketb.zip` | `/roms/arcade/SUPERBASKETBALL` | 14 |
+| Time Pilot '84 | `tp84` (set 1) | `tp84.zip` | `/roms/arcade/TIMEPILOT84` | 17 |
+| Track & Field | `trackfld` | `trackfld.zip` | `/roms/arcade/TRACKANDFIELD` | 17 |
+| Yie Ar Kung-Fu | `yiear` (program code I) | `yiear.zip` | `/roms/arcade/YIEARKUNGFU` | 10 |
 
 A set can be copied in either form:
 
@@ -294,7 +346,7 @@ The game menu lists the games whose sets are complete. When no set is found, the
 
 Like Galagino, the emulator converts the graphics, colour and sound PROMs into its own formats; it does so on the board when a game starts, which takes a fraction of a second. Clones and bootlegs other than the sets listed are not supported.
 
-**Large games run from PSRAM, or from flash.** A game is read from the card each time it starts. The data of a large game (1942, Bomb Jack, Pinball Action, Star Force, Donkey Kong 3, BurgerTime, Bump 'n' Jump, Tutankham, Roc'n Rope, Circus Charlie, The Tower of Druaga, Gaplus, Gyruss, Xevious) does not fit in the internal SRAM: on boards with PSRAM it is kept there; boards without PSRAM keep it in their flash memory instead. The board copies such a set into flash the first time the game is started: it shows a notice, restarts, copies the set with a dark screen and a blinking LED, which takes a few seconds, and starts the game. Later starts use the copy, also without the SD card. Attract mode does the same when it chooses such a game, and carries on after the restart. Under pico-bootLoader, the board returns to picoGalagino after the restart. When the flash is full, the copy made longest ago makes room. The flash used is everything after the program, as large as the flash chip itself reports, not only the size the board type usually carries.
+**Large games run from PSRAM, or from flash.** A game is read from the card each time it starts. The data of a large game (1942, Bomb Jack, Pinball Action, Star Force, Donkey Kong 3, BurgerTime, Bump 'n' Jump, Tutankham, Roc'n Rope, Circus Charlie, The Tower of Druaga, Gaplus, Gyruss, Xevious and the twelve Konami games from Green Beret on) does not fit in the internal SRAM: on boards with PSRAM it is kept there; boards without PSRAM keep it in their flash memory instead. The board copies such a set into flash the first time the game is started: it shows a notice, restarts, copies the set with a dark screen and a blinking LED, which takes a few seconds, and starts the game. Later starts use the copy, also without the SD card. Attract mode does the same when it chooses such a game, and carries on after the restart. Under pico-bootLoader, the board returns to picoGalagino after the restart. When the flash is full, the copy made longest ago makes room. The flash used is everything after the program, as large as the flash chip itself reports, not only the size the board type usually carries.
 
 ***
 
@@ -375,8 +427,10 @@ In a game, **B** on a NES controller fires and **A** is the game's second button
 
 | Action | NES controller | Button Layout SNES | Button Layout NES | Keyboard |
 | --- | --- | --- | --- | --- |
-| Fire (Galaga, Dig Dug: pump, 1942, Space Invaders, Phoenix, Star Force, Fantasy, Donkey Kong 3: spray, Time Pilot, Pooyan, Gaplus, Gyruss, Xevious: the zapper); fire in each direction in turn (Vanguard); fire left and right (Tutankham); pepper (BurgerTime); jump (Donkey Kong, Donkey Kong Jr., Bomb Jack, Bump 'n' Jump, Circus Charlie); push ice (Pengo); throw the ball (Mr. Do!); open doors (Mappy); the sword (The Tower of Druaga); the harpoon (Roc'n Rope); the game's button (Eyes, Mr. TNT, Lizard Wizard, Ali Baba, Van-Van Car, Bagman); act (The Glob); right flipper (Pinball Action) | B | Y, A or X | B, Y or X | Z, C or V |
-| Fire as well; in 1942 the loop; in The Glob the elevator; in Scramble and Super Cobra the bombs; in Phoenix the shield; in Pinball Action the left flipper; in Tutankham the flash bomb; in Roc'n Rope the flash; in Xevious the blaster (bombs) | A | B | A | X |
+| Fire (Galaga, Dig Dug: pump, 1942, Space Invaders, Phoenix, Star Force, Fantasy, Donkey Kong 3: spray, Time Pilot, Pooyan, Gaplus, Gyruss, Xevious: the zapper); fire in each direction in turn (Vanguard); fire left and right (Tutankham); pepper (BurgerTime); jump (Donkey Kong, Donkey Kong Jr., Bomb Jack, Bump 'n' Jump, Circus Charlie); push ice (Pengo); throw the ball (Mr. Do!); open doors (Mappy); the sword (The Tower of Druaga); the harpoon (Roc'n Rope); shoot (Jail Break, Time Pilot '84); the knife (Green Beret); the pipe (Mr. Goemon); kick (Shao-lin's Road); punch, with a direction (Yie Ar Kung-Fu); accelerate (Road Fighter); run (Track & Field, Hyper Sports); dribble (Super Basketball); the backhand (Konami's Ping-Pong); throw (Mikie); the game's button (Eyes, Mr. TNT, Lizard Wizard, Ali Baba, Van-Van Car, Bagman); act (The Glob); right flipper (Pinball Action) | B | Y, A or X | B, Y or X | Z, C or V |
+| Fire as well; in 1942 the loop; in The Glob the elevator; in Scramble and Super Cobra the bombs; in Phoenix the shield; in Pinball Action the left flipper; in Tutankham the flash bomb; in Roc'n Rope the flash; in Xevious the blaster (bombs); in Time Pilot '84 the missile; in Green Beret the weapon that was picked up; in Jail Break the choice of weapon; in Shao-lin's Road the jump; in Yie Ar Kung-Fu the kick, with a direction; in Road Fighter the high gear, once the car is moving; in Track & Field and Hyper Sports run as well; in Super Basketball shoot; in Konami's Ping-Pong the serve and the forehand; in Mikie the head butt | A | B | A | X |
+
+**Games with three buttons.** In Super Basketball, Track & Field and Hyper Sports, the face buttons that fire as well in the other games, and the shoulder buttons, are the third button: pass in Super Basketball, jump or throw in the other two. On a NES controller, press **A** and **B** together to pass, and **up** to jump or throw. In Track & Field and Hyper Sports, pressing **B** and **A** in turn, or **left** and **right**, makes the athlete run.
 
 The two layout columns name the buttons as on a SNES controller. On an Xbox pad, SNES Y, B, A and X are X, A, B and Y; on a PlayStation pad they are Square, Cross, Circle and Triangle.
 
@@ -392,17 +446,17 @@ The two layout columns name the buttons as on a SNES controller. On an Xbox pad,
 
 Pac-Man, Ms. Pac-Man, Crush Roller, Frogger, Lady Bug and Nibbler have no button besides the joystick. In Pinball Action, left and right work the flippers as well, down shoots the ball and up nudges the table. Two players take turns on the same controls.
 
-Bomb Jack checks its ROMs and RAM for about 20 seconds after it starts, Xevious for about 10, as the arcade board does, and takes coins only after that. The sound effects of Vanguard, Fantasy and Nibbler (made by SN76477 chips and discrete circuits) and their speech are not emulated; their music is. Neither are the explosion sounds of Gaplus, which its arcade board plays from a recording, and of Xevious, the starfield of Tutankham and the filters of the Konami sound boards.
+Bomb Jack checks its ROMs and RAM for about 20 seconds after it starts, Mikie and Shao-lin's Road for about 12, Xevious for about 10, as the arcade board does, and takes coins only after that. The sound effects of Vanguard, Fantasy and Nibbler (made by SN76477 chips and discrete circuits) and their speech are not emulated; their music is. Neither are the explosion sounds of Gaplus, which its arcade board plays from a recording, and of Xevious, the starfield of Tutankham and the filters of the Konami sound boards.
 
 USB game controllers, NES and SNES controllers on the GPIO ports and the Wii Classic controller are supported, as in the other emulators of this family. On the PicoPocket handhelds, their own buttons are the controls of player 1; see [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale). A USB keyboard plays as a NES controller: the arrow keys are the joystick, **S** is START and **A** is SELECT. Fire and the second button each have their own rapid fire setting, named after the NES controller's buttons: *Rapid Fire on B* for fire and *Rapid Fire on A* for the second button where it fires. So one of them can fire single shots and the other fire automatically; the other buttons that fire do so with single shots. The coin is inserted when SELECT is released, and only when no other button was pressed while it was held, so opening the settings menu does not insert a coin. While START is held, A switches the frame rate display (top left, in the border) on or off, and the other face buttons do nothing.
 
-The DIP switches have Galagino's settings for its six games: an upright cabinet, 1 coin for 1 credit, three lives (Pac-Man, Galaga, Donkey Kong, Frogger, Dig Dug) or two (1942), and the default bonus lives. The other games have MAME's default settings, which are much the same: 1 coin for 1 credit and three lives. The exceptions are Gyruss, which starts with five lives at difficulty 2 of 8, as in GalaginoPlus, The Tower of Druaga, which starts with five lives, and Vanguard and Fantasy, which give 2 credits per coin. The DIP switches of every game can be changed in the settings menu; see [DIP switches](#dip-switches).
+The DIP switches have Galagino's settings for its six games: an upright cabinet, 1 coin for 1 credit, three lives (Pac-Man, Galaga, Donkey Kong, Frogger, Dig Dug) or two (1942), and the default bonus lives. The other games have MAME's default settings, which are much the same: 1 coin for 1 credit and three lives. The exceptions are Gyruss, which starts with five lives at difficulty 2 of 8, as in GalaginoPlus, The Tower of Druaga, which starts with five lives, Yie Ar Kung-Fu, which starts with three lives where MAME has one, and Vanguard and Fantasy, which give 2 credits per coin. The DIP switches of every game can be changed in the settings menu; see [DIP switches](#dip-switches).
 
 ***
 
 ## Display and tate mode
 
-All the games were made for a monitor mounted on its side. Pac-Man and the other games on its board, Galaga and Dig Dug have a picture 224 pixels wide and 288 pixels tall; Donkey Kong, Frogger, 1942 and the games of the Galaxian board (Galaxian, Moon Cresta, Scramble, Super Cobra, Turtles, Amidar, Anteater) one 224 pixels wide and 256 pixels tall. The *Tate mode* setting chooses how it is shown:
+Most of the games were made for a monitor mounted on its side. Pac-Man and the other games on its board, Galaga and Dig Dug have a picture 224 pixels wide and 288 pixels tall; Donkey Kong, Frogger, 1942 and the games of the Galaxian board (Galaxian, Moon Cresta, Scramble, Super Cobra, Turtles, Amidar, Anteater) one 224 pixels wide and 256 pixels tall, as have Road Fighter, Mikie, Shao-lin's Road, Super Basketball and Time Pilot '84. The *Tate mode* setting chooses how it is shown:
 
 | Tate mode | Picture | For |
 | --- | --- | --- |
@@ -424,6 +478,8 @@ The setting applies to the game menu as well, takes effect immediately and is sa
 </table>
 
 Both pictures appear upright once the monitor is turned as described in the table above.
+
+Green Beret, Hyper Sports, Jail Break, Konami's Ping-Pong, Mr. Goemon, Track & Field and Yie Ar Kung-Fu were made for a normal, horizontal monitor. Their picture is 256 pixels wide and 224 pixels tall and is shown pixel exact, without scaling. It is not turned, whatever *Tate mode* is set to.
 
 ***
 
@@ -526,6 +582,23 @@ The remaining games:
 | Gaplus | 3 for 1, 2 for 1, **1 for 1**, 1 for 2 | 2, **3**, 4, 5 | Bonus life: eight choices, **50000, 150000 and every 150000** among them. Difficulty: **standard**, or seven steps from easiest to hardest. Demo sounds: off, **on** |
 | Xevious | 2 for 1, **1 for 1**, 2 for 3, 1 for 2 | 1, 2, **3**, 5 | Difficulty: easy, **normal**, hard, hardest. Flag bonus: no, **yes** |
 
+The Konami games by SolverTwins:
+
+| Game | Coinage (coins for credits) | Lives | Other settings |
+| --- | --- | --- | --- |
+| Green Beret | Sixteen choices from 4 for 1 to 1 for 7, **1 for 1** and free play among them | 2, **3**, 5, 7 | Bonus life: 30000, 70000 and every 70000, 40000, 80000 and every 80000, **50000, 100000 and every 100000**, 50000, 200000 and every 200000. Difficulty: easy, **normal**, hard, hardest. Demo sounds: off, **on** |
+| Hyper Sports | The same sixteen choices | Not available | After the last event: **game over**, game continues. Difficulty: easy, **normal**, hard, hardest. Demo sounds: off, **on** |
+| Jail Break | The same sixteen choices | 1, 2, **3**, 5 | Bonus life: **30000 and every 70000**, 40000 and every 80000. Difficulty: easy, normal, **hard**, hardest. Demo sounds: off, **on** |
+| Konami's Ping-Pong | Not available | Not available | Difficulty: easy, **normal**, hard, hardest. Demo sounds: off, **on** |
+| Mikie | The same sixteen choices | **3**, 4, 5, 7 | Bonus life: **20000, 70000 and every 50000**, 30000, 90000 and every 60000, 30000 only, 40000 only. Difficulty: **easy**, normal, hard, hardest. Demo sounds: off, **on** |
+| Mr. Goemon | The same sixteen choices | 2, **3**, 5, 7 | Bonus life: **20000 and every 60000**, 30000 and every 70000, 40000 and every 80000, 50000 and every 90000. Difficulty: easy, **normal**, hard, hardest. Demo sounds: off, **on** |
+| Road Fighter | The same sixteen choices | Not available | Continue: **off**, on. Opponents: few, **normal**, many, great many. Fuel use: slow, **normal**, fast, very fast. Demo sounds: off, **on** |
+| Shao-lin's Road | The same sixteen choices | 2, **3**, 5, 7 | Bonus life: **30000 and every 70000**, 40000 and every 80000, 40000 only, 50000 only. Difficulty: easy, **normal**, hard, hardest. Demo sounds: off, **on** |
+| Super Basketball | The same sixteen choices | Not available | Game time: 30, 40, 50, **60** seconds. Starting score: **70-78**, 100-115. Difficulty: **easy**, normal, hard, hardest. Demo sounds: off, **on** |
+| Time Pilot '84 | The same sixteen choices | 2, **3**, 5, 7 | Bonus life: 10000 and every 50000, **20000 and every 60000**, 30000 and every 70000, 40000 and every 80000. Difficulty: easy, normal, **hard**, hardest. Demo sounds: off, **on** |
+| Track & Field | The same sixteen choices | **1**, 2 | After the last event: game over, **game continues**. Difficulty: easy, **normal**, hard, hardest. Demo sounds: off, **on** |
+| Yie Ar Kung-Fu | The same sixteen choices | 1, 2, **3**, 5 | Bonus life: **30000 and 80000**, 40000 and 90000. Difficulty: easy, **normal**, hard, hardest. Demo sounds: off, **on** |
+
 On the boards of Scramble, Super Cobra, Turtles, Anteater and Frogger, one switch sets the coinage of all coin slots together. The coin button is the first slot, so the table lists what each setting does there; settings that differ only for another slot are offered once. The version of Bagman that is emulated gives 1 credit per coin whatever its coinage switch is set to, so that switch is not offered. Space Invaders has no coinage switch.
 
 The coinage of Vanguard and Fantasy is set by two switches, which together give the nine choices of the menu row. Some of them give more credits for two coins than for one: with "1 coin 2 credits, 2 for 5", one coin gives 2 credits and two coins give 5. With "2 coins, 2 credits", a single coin gives no credit. The default, as before, is 1 coin for 2 credits; with MAME's default setting, one coin gives 1 credit and two coins give 3.
@@ -540,7 +613,7 @@ The choices are kept per game on the SD card, in `/SAVES/GALAGINO/<folder>.DIP` 
 
 ## High scores
 
-As in GalaginoPlus, the high score table of each game is kept on the SD card, in `/SAVES/GALAGINO/<folder>.HI` (for example `/SAVES/GALAGINO/GALAGA.HI`), and put back into the game the next time it is played. The tables are those of MAME's `hiscore.dat`. The board checks the table every five seconds and writes the file when it has changed, and again before the game is reset, left or the settings menu is opened. Deleting a file resets that game's table. A game has one table whatever its [DIP switches](#dip-switches) are set to, so scores made at different settings are kept together.
+As in GalaginoPlus, the high score table of each game is kept on the SD card, in `/SAVES/GALAGINO/<folder>.HI` (for example `/SAVES/GALAGINO/GALAGA.HI`), and put back into the game the next time it is played. The tables are those of MAME's `hiscore.dat`. The board checks the table every five seconds and writes the file when it has changed, and again before the game is reset, left or the settings menu is opened. Deleting a file resets that game's table. A game has one table whatever its [DIP switches](#dip-switches) are set to, so scores made at different settings are kept together. Track & Field and Hyper Sports are the exception: their arcade boards kept the records in battery-backed memory, and these are not saved.
 
 ***
 
@@ -568,6 +641,8 @@ Two build options help to measure the speed of a game on the board:
 
 The instruction loop of the Z80 core, `galagino/z80_ops.h`, is generated from MAME's opcode list `galagino/z80.lst` and is checked in, so the build does not need Python. After a change to the list, regenerate it with `tools/z80gen.py galagino/z80.lst galagino/z80_ops.h`. The built-in screensaver image (`DefaultSS444.c`, `DefaultSS555.c`) is a picture of the game menu, made by `tools/mkdefaultss.py` from a frame of the host harness.
 
+The logos in the game menu of eleven of the twelve games by SolverTwins (all but Super Basketball, which shows no title) are cut from their title screens by `tools/mklogos.py`, which takes them from your own ROM sets with the host harness.
+
 The pico-bootLoader menu tiles are built from the same pictures: `tools/capture_footage.sh` takes the game menu and a frame of Pac-Man, Galaga and Donkey Kong from your own ROM sets with the host harness, and `tools/mkartwork.py` lays them out in the bootloader's two themes. Afterwards, run the bootloader's `tools/png2raw.py` on the two tiles to rebuild their `.444`/`.555` caches.
 
 ```sh
@@ -591,6 +666,7 @@ The emulator in `galagino/` is plain C without Pico dependencies, and also build
 - [pico-phoenix](https://github.com/PicoPlus-devel/pico-phoenix) and the MAME project (i8085.cpp, tms36xx.cpp, phoenix.cpp, phoenix_v.cpp, phoenix_a.cpp: Juergen Buchmueller, Roberto Fresca, Grull Osgo, Richard Davies, Derrick Renaud, K. Wilkins), under the BSD-3-Clause licence: the 8085 CPU core, which also runs Space Invaders, and the Phoenix machine, sound and melody chip.
 - The 6502 CPU core of BurgerTime, Bump 'n' Jump, Vanguard, Fantasy, Nibbler and the Donkey Kong 3 sound CPUs, the 6809 CPU core of Tutankham, Roc'n Rope, Circus Charlie, Mappy, The Tower of Druaga, Gaplus and Gyruss, and the NES APU of Donkey Kong 3, are GalaginoPlus's.
 - The MAME project, under the BSD-3-Clause licence, as the reference for the other boards: Data East's BurgerTime and Bump 'n' Jump with their DECO CPU-7 and C10707 decryption (David Haywood), SNK's Vanguard, Fantasy and Nibbler with their tone generator, Nintendo's Donkey Kong 3, Universal's Lady Bug and Mr. Do! (Nicola Salmoria), Nintendo's Donkey Kong Jr. (its sound CPU's connections), Midway's Space Invaders, Tehkan's Bomb Jack (Mirko Buffoni), Pinball Action and Star Force (Nicola Salmoria), Konami's Time Pilot, Pooyan, Tutankham, Roc'n Rope, Circus Charlie and Gyruss with their KONAMI-1 decryption and sound board, Namco's Mappy, The Tower of Druaga and Gaplus with their custom I/O chips and 15XX sound chip, Namco's Xevious with its background map ROMs and 06XX interface, and the SN76496 sound chip.
+- Jose ([SolverTwins](https://github.com/SolverTwins)): the twelve Konami games Green Beret, Hyper Sports, Jail Break, Konami's Ping-Pong, Mikie, Mr. Goemon, Road Fighter, Shao-lin's Road, Super Basketball, Time Pilot '84, Track & Field and Yie Ar Kung-Fu, with the VLM5030 speech chip, from [pico-bootLoader-extra](https://github.com/SolverTwins/pico-bootLoader-extra), under the GNU General Public License v3.0. They follow the MAME project's drivers (gberet.cpp, yiear.cpp, trackfld.cpp, hyperspt.cpp, mikie.cpp, tp84.cpp, shaolins.cpp, pingpong.cpp, sbasketb.cpp, jailbrek.cpp) and its vlm5030.cpp (Tatsuyuki Satoh), under the BSD-3-Clause licence.
 - [pico-mooncresta](https://github.com/PicoPlus-devel/pico-mooncresta) and the MAME project (galaxian.cpp, galaxian_v.cpp, galaxian_a.cpp: Aaron Giles, Couriersud, Stephane Humbert, Robbbert, K. Wilkins, Derrick Renaud), under the BSD-3-Clause licence: the Galaxian hardware and the discrete sound of Galaxian and Moon Cresta.
 - Z80 CPU core: the MAME project, Juergen Buchmueller and Andrei I. Holub, under the BSD-3-Clause licence. See [galagino/LICENSE](galagino/LICENSE) for the origin of every file.
 - miniz (inflate and CRC32): Rich Geldreich and others; see the licence text in [third_party/miniz/miniz.c](third_party/miniz/miniz.c).
@@ -599,7 +675,7 @@ The emulator in `galagino/` is plain C without Pico dependencies, and also build
 
 ### Use of AI
 
-The adaptation of the emulation to the RP2350, the board glue, the host harness and the performance and memory work were developed by Frank Hoedemakers with the help of [Anthropic Claude](https://www.anthropic.com/claude) (Opus 5.5, Opus 5.6 and Fable 5.2).
+The adaptation of the emulation to the RP2350, the board glue, the host harness and the performance and memory work were developed by Frank Hoedemakers with the help of [Anthropic Claude](https://www.anthropic.com/claude) (Opus 5.5, Opus 5.6 and Fable 5.2). The twelve Konami games by Jose were written with Anthropic Claude as well.
 
 ### Licence
 

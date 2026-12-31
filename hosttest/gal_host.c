@@ -90,6 +90,7 @@
 #include <time.h>
 
 #include "galagino.h"
+#include "gal_internal.h"
 #include "hstx_scale.h"
 #if HOST_SDL
 #include "host_sdl.h"
@@ -344,22 +345,29 @@ static uint32_t rgb555(uint16_t p)
            (uint32_t)((p & 0x1f) * 255 / 31);
 }
 
-/* --tall: a line of the TALL_W x rows RGB555 canvas as the HSTX driver sends
+/* --tall: the width of the canvas the running game is drawn on. As on the board,
+ * a game for a horizontal monitor has the 320x240 one. */
+static int tall_width(void)
+{
+    return gal_landscape() ? GAL_CANVAS_W : TALL_W;
+}
+
+/* --tall: a line of the canvas (RGB555, tall_width() x rows) as the HSTX driver sends
  * it, 640 wide: the rows scaled to 480 lines, the pixels doubled between black
  * borders. */
 static void tall_line(const uint16_t *fb, int rows, uint32_t line, uint32_t *out)
 {
-    const int pairs = TALL_W / 2, border = (640 - 2 * TALL_W) / 2;
-    uint32_t q, a[TALL_W / 2], b[TALL_W / 2];
-    uint16_t px[TALL_W];
+    const int width = tall_width(), pairs = width / 2, border = (640 - 2 * width) / 2;
+    uint32_t q, a[GAL_CANVAS_W / 2], b[GAL_CANVAS_W / 2];
+    uint16_t px[GAL_CANVAS_W];
     const uint32_t row = hstx_scale_row(line, (uint32_t)rows, 480, &q);
-    memcpy(a, fb + row * TALL_W, sizeof(a));
+    memcpy(a, fb + row * width, width * sizeof(uint16_t));
     if (q)
     {
-        memcpy(b, fb + (row + 1) * TALL_W, sizeof(b));
+        memcpy(b, fb + (row + 1) * width, width * sizeof(uint16_t));
         hstx_scale_blend(a, a, b, pairs, q);
     }
-    memcpy(px, a, sizeof(px));
+    memcpy(px, a, width * sizeof(uint16_t));
     for (int x = 0; x < 640; x++)
         out[x] = (x < border || x >= 640 - border) ? 0 : rgb555(px[(x - border) / 2]);
 }
@@ -370,7 +378,7 @@ static void to_rgb32(const uint16_t *fb, int tall, uint32_t *out)
 {
     if (tall)
         for (uint32_t line = 0; line < 480; line++)
-            tall_line(fb, gal_view_height(), line, out + line * 640);
+            tall_line(fb, gal_landscape() ? GAL_CANVAS_H : gal_view_height(), line, out + line * 640);
     else
         for (int i = 0; i < 320 * 240; i++)
             out[i] = rgb565(fb[i]);
@@ -452,10 +460,7 @@ static uint32_t start_game(int game, const char *romroot, const char *flash_path
         /* the board restarts and copies the set before its display starts */
         double t0 = now_s();
         flash_erased = flash_programmed = 0;
-        const uint32_t heap_with_display = heap_limit;
-        heap_limit = 47 * 1024; /* before the display starts */
-        gal_flash_copy((gal_game_id_t)game, &io, dir);
-        heap_limit = heap_with_display;
+        gal_flash_copy((gal_game_id_t)game, &io, dir); /* the display runs: it shows the progress */
         printf("flash cache: %s, %u KB erased, %u KB programmed, %d errors, %.0f ms, holds %llx\n",
                gal_flash_holds((gal_game_id_t)game) ? "copied" : "COPY FAILED", flash_erased / 1024,
                flash_programmed / 1024, flash_errors, (now_s() - t0) * 1000, (unsigned long long)gal_flash_games());
@@ -819,7 +824,7 @@ int main(int argc, char **argv)
     int peak = 0;
 
     const gal_orient_t orient = tall ? GAL_ORIENT_UPRIGHT_FULL : (gal_orient_t)tate;
-    const int stride = tall ? TALL_W : 320;
+    int stride = tall ? tall_width() : 320;
     gal_render_borders(orient, fb, stride);
 
 #if HOST_SDL
@@ -936,6 +941,7 @@ int main(int argc, char **argv)
         {
             /* the canvas changes height with --tall, as on the board */
             memset(fb, 0, sizeof(fb));
+            stride = tall ? tall_width() : 320;
             gal_render_borders(orient, fb, stride);
         }
         if (in_game < 0)
@@ -1017,6 +1023,13 @@ int main(int argc, char **argv)
     uint8_t table[GAL_HISCORE_MAX];
     if (in_game >= 0 && hiscore_dir && gal_hiscore_flush(table))
         hiscore_save(hiscore_dir, in_game, table);
+    /* GAL_PEEK=from,to (hex): the main CPU's memory at the end, to standard
+     * error, to compare with MAME's on test programs */
+    const char *peek = getenv("GAL_PEEK");
+    unsigned p0, p1;
+    if (peek && gal.ops && gal.ops->hs_read && sscanf(peek, "%x,%x", &p0, &p1) == 2)
+        for (unsigned p = p0; p <= p1; p++)
+            fprintf(stderr, "%02x%s", gal.ops->hs_read((uint16_t)p), p == p1 ? "\n" : "");
 #if HOST_SDL
     if (live)
         hsdl_quit();

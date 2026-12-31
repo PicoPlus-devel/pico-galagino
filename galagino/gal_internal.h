@@ -88,6 +88,11 @@ typedef struct
     /* The second button (B) is the game's own (GAL_BTN_EXTRA: 1942's loop),
      * not a second fire button. */
     uint8_t extra_button;
+    uint8_t third_button; /* and a third one, GAL_BTN_EXTRA2: GAL_THIRD_* */
+    /* The game is for a horizontal monitor (MAME ROT0): the band it is asked
+     * for is in raster coordinates, x 0..255, y 16..239, and the picture is
+     * shown unturned. */
+    uint8_t landscape;
     /* The game draws its picture upside down (MAME ROT270 where its board's
      * other games are ROT90: Van-Van Car): render_band is asked for the
      * rectangle turned by 180 degrees, which the core turns back. */
@@ -258,6 +263,7 @@ typedef struct
 /* The game's MAME orientation, which the converters below turn upright. */
 #define GAL_ROT90 0
 #define GAL_ROT270 1
+#define GAL_ROT0 2 /* gal_conv_4bpp only: as the raster shows it */
 
 int gal_layout_pixel(const uint8_t *rom, const gal_layout_t *l, int n, int x, int y);
 
@@ -355,6 +361,7 @@ typedef struct
     uint32_t step, phase; /* chip steps (clock / 16) per output sample, 16.16 */
     int32_t dc_x, dc_y;   /* the DC blocker of a mix, in its first chip */
 } gal_sn_t;
+#define SN_MAX_CHIPS 3 /* in one mix */
 
 void gal_sn_init(gal_sn_t *c, int sn76489, uint32_t clock);
 void gal_sn_write(gal_sn_t *c, uint8_t data);
@@ -449,6 +456,18 @@ extern const gal_game_ops_t gal_todruaga_ops;
 extern const gal_game_ops_t gal_gaplus_ops;
 extern const gal_game_ops_t gal_gyruss_ops;
 extern const gal_game_ops_t gal_xevious_ops;
+extern const gal_game_ops_t gal_gberet_ops;
+extern const gal_game_ops_t gal_hyperspt_ops;
+extern const gal_game_ops_t gal_jailbrek_ops;
+extern const gal_game_ops_t gal_pingpong_ops;
+extern const gal_game_ops_t gal_mikie_ops;
+extern const gal_game_ops_t gal_mrgoemon_ops;
+extern const gal_game_ops_t gal_roadf_ops;
+extern const gal_game_ops_t gal_shaolins_ops;
+extern const gal_game_ops_t gal_sbasketb_ops;
+extern const gal_game_ops_t gal_tp84_ops;
+extern const gal_game_ops_t gal_trackfld_ops;
+extern const gal_game_ops_t gal_yiear_ops;
 
 #ifdef GAL_CONV_CHECK
 /* hosttest/conv_check: the running game's converted data under the names of
@@ -619,7 +638,7 @@ static inline void gal_draw_4bpp(const gal_band_t *b, int px, int py, int s, con
         xe = b->x0 + b->w;
     if (ys >= ye || xs >= xe)
         return;
-    const int wpr = s >> 3, whole = xs == px && xe == px + s;
+    const int wpr = s >> 3, whole = xs == px && xe == px + s, c0 = xs - px, c1 = xe - px;
     uint16_t *row = b->buf + (ys - b->y0) * b->w - b->x0;
     for (int y = ys; y < ye; y++, row += b->w)
     {
@@ -645,12 +664,23 @@ static inline void gal_draw_4bpp(const gal_band_t *b, int px, int py, int s, con
             }
             continue;
         }
-        for (int x = xs; x < xe; x++)
+        /* columns c0 .. c1 - 1 of the element, as in gal_draw_4bpp_mask */
+        for (int i = c0 >> 3; i <= (c1 - 1) >> 3; i++)
         {
-            const int c = flipx ? px + s - 1 - x : x - px;
-            const unsigned pen = (w[c >> 3] >> ((c & 7) << 2)) & 15;
-            if (pen || opaque)
-                row[x] = colors[pen];
+            uint32_t pix = w[flipx ? wpr - 1 - i : i];
+            if (!pix && !opaque)
+                continue;
+            if (flipx)
+                pix = gal_rev4(pix);
+            const int k0 = c0 > 8 * i ? c0 - 8 * i : 0, k1 = c1 < 8 * i + 8 ? c1 - 8 * i : 8;
+            uint16_t *d = row + px + 8 * i;
+            pix >>= 4 * k0;
+            for (int k = k0; k < k1; k++, pix >>= 4)
+            {
+                const unsigned pen = pix & 15;
+                if (pen || opaque)
+                    d[k] = colors[pen];
+            }
         }
     }
 }

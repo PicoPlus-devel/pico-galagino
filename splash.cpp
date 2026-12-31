@@ -16,21 +16,23 @@ void splash()
     ClearScreen(bgcolorSplash);
 
     strcpy(s, "Pico-Galagino");
-    putText(SCREEN_COLS / 2 - strlen(s) / 2, 2, s, fgcolorSplash, bgcolorSplash);
+    putText(SCREEN_COLS / 2 - strlen(s) / 2, 1, s, fgcolorSplash, bgcolorSplash);
 
     strcpy(s, "Arcade emulator for RP2350");
-    putText(SCREEN_COLS / 2 - strlen(s) / 2, 4, s, fgcolorSplash, bgcolorSplash);
+    putText(SCREEN_COLS / 2 - strlen(s) / 2, 3, s, fgcolorSplash, bgcolorSplash);
 
     strcpy(s, "Based on Galagino");
-    putText(SCREEN_COLS / 2 - strlen(s) / 2, 6, s, fgcolorSplash, bgcolorSplash);
+    putText(SCREEN_COLS / 2 - strlen(s) / 2, 5, s, fgcolorSplash, bgcolorSplash);
     strcpy(s, "Till Harbaum");
-    putText(SCREEN_COLS / 2 - strlen(s) / 2, 7, s, CBLUE, bgcolorSplash);
+    putText(SCREEN_COLS / 2 - strlen(s) / 2, 6, s, CBLUE, bgcolorSplash);
     strcpy(s, "Z80 from MAME, J. Buchmueller");
-    putText(SCREEN_COLS / 2 - strlen(s) / 2, 8, s, CBLUE, bgcolorSplash);
+    putText(SCREEN_COLS / 2 - strlen(s) / 2, 7, s, CBLUE, bgcolorSplash);
 
     strcpy(s, "Pico Port");
-    putText(SCREEN_COLS / 2 - strlen(s) / 2, 10, s, fgcolorSplash, bgcolorSplash);
+    putText(SCREEN_COLS / 2 - strlen(s) / 2, 9, s, fgcolorSplash, bgcolorSplash);
     strcpy(s, "@frenskefrens");
+    putText(SCREEN_COLS / 2 - strlen(s) / 2, 10, s, CBLUE, bgcolorSplash);
+    strcpy(s, "SolverTwins (12 Konami games)");
     putText(SCREEN_COLS / 2 - strlen(s) / 2, 11, s, CBLUE, bgcolorSplash);
 
 #if !HSTX

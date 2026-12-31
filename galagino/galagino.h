@@ -34,6 +34,7 @@ extern "C" {
 #define GAL_BTN_COIN 0x40
 #define GAL_BTN_EXTRA 0x80 /* second button: 1942's loop */
 #define GAL_BTN_START2 0x100 /* not in Galagino: 2 player start */
+#define GAL_BTN_EXTRA2 0x200 /* nor this: a third button (Track & Field's jump) */
 
 /* The games, in the order of the menu (by title). Upstream's six are the
  * first that run; the others have their ROM sets listed (gal_games), for the
@@ -61,12 +62,18 @@ typedef enum
     GAL_GAME_GALAGA,
     GAL_GAME_GALAXIAN,
     GAL_GAME_GAPLUS,
+    GAL_GAME_GBERET,
     GAL_GAME_GYRUSS,
+    GAL_GAME_HYPERSPT,
+    GAL_GAME_JAILBREK,
+    GAL_GAME_PINGPONG,
     GAL_GAME_LADYBUG,
     GAL_GAME_LIZWIZ,
     GAL_GAME_MAPPY,
+    GAL_GAME_MIKIE,
     GAL_GAME_MOONCRST,
     GAL_GAME_MRDO,
+    GAL_GAME_MRGOEMON,
     GAL_GAME_MRTNT,
     GAL_GAME_MSPACMAN,
     GAL_GAME_NIBBLER,
@@ -75,19 +82,25 @@ typedef enum
     GAL_GAME_PHOENIX,
     GAL_GAME_PBACTION,
     GAL_GAME_POOYAN,
+    GAL_GAME_ROADF,
     GAL_GAME_ROCNROPE,
     GAL_GAME_SCRAMBLE,
+    GAL_GAME_SHAOLINS,
     GAL_GAME_INVADERS,
     GAL_GAME_STARFORC,
+    GAL_GAME_SBASKETB,
     GAL_GAME_SCOBRA,
     GAL_GAME_THEGLOB,
     GAL_GAME_TIMEPLT,
+    GAL_GAME_TP84,
     GAL_GAME_TODRUAGA,
+    GAL_GAME_TRACKFLD,
     GAL_GAME_TURTLES,
     GAL_GAME_TUTANKHM,
     GAL_GAME_VANVAN,
     GAL_GAME_VANGUARD,
     GAL_GAME_XEVIOUS,
+    GAL_GAME_YIEAR,
     GAL_GAME_COUNT
 } gal_game_id_t;
 
@@ -246,6 +259,17 @@ int gal_available(gal_game_id_t game);
 /* True when the game has a second button of its own (GAL_BTN_EXTRA); for the
  * others B is a second fire button. */
 int gal_has_extra_button(gal_game_id_t game);
+
+/* Whether the game has a third button (GAL_BTN_EXTRA2), and how a pad with two
+ * face buttons plays it. */
+#define GAL_THIRD_NONE 0
+#define GAL_THIRD_UP 1    /* the game has no joystick: up does it as well */
+#define GAL_THIRD_CHORD 2 /* the two buttons together, which the board turns into it */
+int gal_third_button(gal_game_id_t game);
+
+/* True when the running game is for a horizontal monitor: 256x224, drawn on the
+ * 320x240 canvas unturned in every orientation. */
+int gal_landscape(void);
 
 /* True when the game's data does not fit in SRAM: it runs from PSRAM, or from
  * the flash cache on a board without. */

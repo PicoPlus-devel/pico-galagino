@@ -59,6 +59,7 @@ typedef struct m6809_state_S {
      * the cycles of a round; poll_cycles 0 for none. Kept across resets. */
     uint16_t poll_end;
     uint8_t  poll_cycles;
+    uint8_t  watch_irq;  /* this port: see m6809_run. Kept across resets. */
 
     /* Optional direct-ROM window for instruction fetches (opcode and
        operand bytes): while PC is inside [rom_base, rom_base+rom_size)

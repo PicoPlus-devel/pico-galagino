@@ -108,6 +108,8 @@ set(GALAGINO_CORE_SRC
     galagino/m6809.c
     galagino/game_tutankhm.c
     galagino/game_circusc.c
+    galagino/game_konami8.c
+    galagino/vlm5030.c
     galagino/game_mappy.c
     galagino/gal_namcoio.c
     galagino/game_gaplus.c

@@ -222,21 +222,33 @@ static uint32_t load_zip(const gal_game_info_t *g, uint8_t *const *regions, cons
 static uint32_t load_loose(const gal_game_info_t *g, uint8_t *const *regions, const gal_io_t *io, const char *path,
                            uint32_t size, uint32_t found)
 {
+    /* Loading: straight to where the first missing file of this size goes, not
+     * through a buffer. In a copy into flash the display runs already, and with
+     * a large region in the arena there is no room left for a 32 KB file. */
+    int first = -1;
+    for (int i = 0; regions && first < 0 && i < g->nfiles; i++)
+        if (!(found & (1u << i)) && g->files[i].size == size && regions[g->files[i].region])
+            first = i;
+    if (regions && first < 0)
+        return found;
+
     void *fh = io->open(io->ctx, path);
     if (!fh)
         return found;
-    uint8_t *buf = (uint8_t *)tmp_alloc(io, size);
+    uint8_t *buf = regions ? dest_of(g, regions, first) : (uint8_t *)tmp_alloc(io, size);
+    int idx = -1;
     if (buf && io->read_at(io->ctx, fh, 0, buf, size) == (int)size)
+        idx = wanted(g, found, size, crc32_of(buf, size));
+    if (idx >= 0)
     {
-        int idx = wanted(g, found, size, crc32_of(buf, size));
-        if (idx >= 0)
-        {
-            if (regions)
-                memcpy(dest_of(g, regions, idx), buf, size);
-            found |= 1u << idx;
-        }
+        found |= 1u << idx;
+        if (regions && idx != first)
+            memcpy(dest_of(g, regions, idx), buf, size);
     }
-    tmp_free(io, buf);
+    if (!regions)
+        tmp_free(io, buf);
+    else if (idx != first)
+        memset(buf, 0, size); /* another file, or none of the game's: as it was */
     io->close(io->ctx, fh);
     return found;
 }
