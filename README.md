@@ -19,7 +19,31 @@ pico-galagino runs standalone, or as an application of [pico-bootLoader](https:/
 
 ***
 
+## Getting started
+
+1. **Flash the emulator.** Download the `.uf2` for your board from the [Releases](https://github.com/PicoPlus-devel/pico-galagino/releases) page; the possible configurations are listed under [Supported hardware](#supported-hardware), with the file name for each board and a link to the wiring instructions. Hold BOOTSEL, connect the board over USB, and copy the `.uf2` onto the `RP2350` drive that appears.
+2. **Prepare the SD card.** Format a microSD card as FAT32 (recommended) or exFAT. Create a folder for each game in `/roms/arcade`, such as `/roms/arcade/PACMAN`; [Game data](#game-data) lists the games with their folders. The board does not create the folders itself.
+3. **Copy the ROM sets.** Copy the MAME zip of each game, such as `puckman.zip` for Pac-Man, into the folder of that game, with a card reader, or through *USB drive mode* in the settings menu, which **SELECT** opens from the screen that reports the missing files. One game is enough. The ROM sets are not part of this project, and holding the rights to them is the user's responsibility; [Game data](#game-data) describes which versions are accepted and how the files are recognised, and how `updateAll`, included in every release, installs the sets from a Windows computer.
+4. **Play.** Insert the card and power on the board. The game menu shows the games whose sets are complete: **UP** and **DOWN** select a game, and **A** or **START** starts it. Press **SELECT** to insert a coin and **START** to play.
+
+***
+
 ## Screenshots
+
+The [graphical menu](#graphical-menu) of the program:
+
+<table>
+  <tr>
+    <td><img width="250" alt="The splash screen, with an arcade cabinet and the credits" src="docs/screenshots/menu-splash.png" /></td>
+    <td><img width="250" alt="The settings menu over a running game" src="docs/screenshots/menu-settings.png" /></td>
+    <td><img width="250" alt="The DIP switches of the game in the settings menu" src="docs/screenshots/menu-dips.png" /></td>
+  </tr>
+  <tr>
+    <td align="center">Splash screen</td>
+    <td align="center">Settings over the running game</td>
+    <td align="center">DIP switches</td>
+  </tr>
+</table>
 
 The game menu and the 47 games, in the order of [Game data](#game-data), as the emulator draws them, at twice the original size, with *Tate mode* off. For the two tate orientations, see [Display and tate mode](#display-and-tate-mode).
 
@@ -413,7 +437,7 @@ The settings are stored on the SD card in `/settings_ARC.dat`, a file shared by 
 
 ### Graphical menu
 
-<img src="docs/screenshots/graphical-menu.png" alt="The splash screen, the settings over a running game, the game's DIP switches and a message in the Light theme">
+<img src="docs/screenshots/graphical-menu.png" alt="The splash screen, the settings over a running game, the game's DIP switches and a message about the game files">
 
 - The settings and the messages have the same look, with the colors selected with **Theme** in the settings menu: *Dark*, *Light* or *NES grey*. The settings open in a panel; during a game, the game remains visible around and through it.
 - Changed settings are saved when the settings are closed, also when that is done with an entry such as *Reset Game*. **UNDO** takes back the changes made since the settings were opened, and **DEFAULT** restores the default values; SELECT goes to these two buttons. A change that restarts the board or the game asks for confirmation first.
