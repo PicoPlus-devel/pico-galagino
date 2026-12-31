@@ -19,7 +19,31 @@ pico-galagino runs standalone, or as an application of [pico-bootLoader](https:/
 
 ***
 
+## Getting started
+
+1. **Flash the emulator.** Download the `.uf2` for your board from the [Releases](https://github.com/PicoPlus-devel/pico-galagino/releases) page; the possible configurations are listed under [Supported hardware](#supported-hardware), with the file name for each board and a link to the wiring instructions. Hold BOOTSEL, connect the board over USB, and copy the `.uf2` onto the `RP2350` drive that appears.
+2. **Prepare the SD card.** Format a microSD card as FAT32 (recommended) or exFAT. Create a folder for each game in `/roms/arcade`, such as `/roms/arcade/PACMAN`; [Game data](#game-data) lists the games with their folders. The board does not create the folders itself.
+3. **Copy the ROM sets.** Copy the MAME zip of each game, such as `puckman.zip` for Pac-Man, into the folder of that game, with a card reader, or through *USB drive mode* in the settings menu, which **SELECT** opens from the screen that reports the missing files. One game is enough. The ROM sets are not part of this project, and holding the rights to them is the user's responsibility; [Game data](#game-data) describes which versions are accepted and how the files are recognised, and how `updateAll`, included in every release, installs the sets from a Windows computer.
+4. **Play.** Insert the card and power on the board. The game menu shows the games whose sets are complete: **UP** and **DOWN** select a game, and **A** or **START** starts it. Press **SELECT** to insert a coin and **START** to play.
+
+***
+
 ## Screenshots
+
+The [graphical menu](#graphical-menu) of the program:
+
+<table>
+  <tr>
+    <td><img width="250" alt="The splash screen, with an arcade cabinet and the credits" src="docs/screenshots/menu-splash.png" /></td>
+    <td><img width="250" alt="The settings menu over a running game" src="docs/screenshots/menu-settings.png" /></td>
+    <td><img width="250" alt="The DIP switches of the game in the settings menu" src="docs/screenshots/menu-dips.png" /></td>
+  </tr>
+  <tr>
+    <td align="center">Splash screen</td>
+    <td align="center">Settings over the running game</td>
+    <td align="center">DIP switches</td>
+  </tr>
+</table>
 
 The game menu and the 47 games, in the order of [Game data](#game-data), as the emulator draws them, at twice the original size, with *Tate mode* off. For the two tate orientations, see [Display and tate mode](#display-and-tate-mode).
 
@@ -266,7 +290,7 @@ By default, zips that are not in the zip folder are downloaded from [ArcadeROMsD
 
 updateAll is maintained in [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), whose SD-card archive carries it as well. The same installer is also available there as a Python script, `updateAll.py`, for Linux and macOS, and as a PowerShell script, `updateAll.ps1`. The [updateAll README](https://github.com/PicoPlus-devel/pico-bootLoader/blob/main/updateAll/README.md) describes all three and their options. The board does not create the folders itself.
 
-The game menu lists the games whose sets are complete. When no set is found, the board shows a screen that explains where the sets go. **SELECT + START** opens the settings menu from that screen; its *USB drive mode* shows the SD card on a computer, so the sets can be copied to it without removing the card. After leaving the menu, the board restarts and looks for the sets again.
+The game menu lists the games whose sets are complete. When no set is found, the board shows a screen that explains where the sets go. **SELECT** opens the settings menu from that screen; its *USB drive mode* shows the SD card on a computer, so the sets can be copied to it without removing the card. After leaving the menu, the board restarts and looks for the sets again.
 
 Like Galagino, the emulator converts the graphics, colour and sound PROMs into its own formats; it does so on the board when a game starts, which takes a fraction of a second. Clones and bootlegs other than the sets listed are not supported.
 
@@ -343,7 +367,7 @@ The [PicoPocket](https://github.com/Megazoids-Hut/PicoPocket) and the [PicoPocke
 
 ## Controls
 
-In the game menu, **up** and **down** select a game, **left** and **right** move three games at a time, and **A** or **START** starts it. After quitting a game, the menu shows the game that was just played.
+In the game menu, **up** and **down** select a game, **left** and **right** move three games at a time, and **A** or **START** starts it. **SELECT** opens the settings menu. After quitting a game, the menu shows the game that was just played.
 
 **Attract mode.** After 20 seconds without input, the menu runs on like a reel and starts a game, as in Galagino. The game runs its demonstration for three minutes; then the menu chooses the next one. Every game is shown once, in shuffled order, before any game comes back. Any button stops attract mode; it starts again the next time the game menu is shown.
 
@@ -364,6 +388,7 @@ The two layout columns name the buttons as on a SNES controller. On an Xbox pad,
 | START on a second USB controller | 2 player start |
 | START + A | Frame rate display on/off |
 | SELECT + START | Settings menu |
+| SELECT in the game menu | Settings menu (on release) |
 
 Pac-Man, Ms. Pac-Man, Crush Roller, Frogger, Lady Bug and Nibbler have no button besides the joystick. In Pinball Action, left and right work the flippers as well, down shoots the ball and up nudges the table. Two players take turns on the same controls.
 
@@ -404,19 +429,30 @@ Both pictures appear upright once the monitor is turned as described in the tabl
 
 ## Settings menu
 
-**SELECT + START** opens the settings menu. Besides *Tate mode*, it offers the screen mode with or without scanlines (on boards with HSTX output; PicoDVI boards have no scanlines), the FPS overlay, audio on/off, the button layout, rapid fire on A and on B, the external audio output, the volume of the speaker or audio jack on the Fruit Jam, the Feather RP2350 with the TLV320DAC3100, the Olimex RP2040-PICO-PC and the PicoPocket handhelds (a short tune plays while it is selected), *Invert Colors* on the PicoPocket handhelds, the Fruit Jam VU meter, the controller test, BOOTSEL mode and USB drive mode. In a game it also offers *Reset game*, *Quit game*, which returns to the game menu, and the game's [DIP switches](#dip-switches). When started from pico-bootLoader, it also offers *Return to boot loader*. On boards with PSRAM it also offers *Disable PSRAM*.
+**SELECT + START** opens the settings menu during a game; in the game menu, **SELECT** alone does. Besides *Tate mode*, it offers the screen mode with or without scanlines (on boards with HSTX output; PicoDVI boards have no scanlines), the FPS overlay, audio on/off, the button layout, rapid fire on A and on B, the external audio output, the volume of the speaker or audio jack on the Fruit Jam, the Feather RP2350 with the TLV320DAC3100, the Olimex RP2040-PICO-PC and the PicoPocket handhelds (a short tune plays while it is selected), *Invert Colors* on the PicoPocket handhelds, the Fruit Jam VU meter, the controller test, BOOTSEL mode, USB drive mode, the [theme, startup tune and button clicks](#graphical-menu) of the menu and *System info*. In a game it also offers *Reset game*, *Quit game*, which returns to the game menu, and the game's [DIP switches](#dip-switches). When started from pico-bootLoader, it also offers *Return to boot loader*. On boards with PSRAM it also offers *Disable PSRAM*.
 
 The settings are stored on the SD card in `/settings_ARC.dat`, a file shared by all arcade games of this family. The games have no save states.
 
-**Disable PSRAM** is a testing aid: set to **YES** and saved, it restarts the board, which then runs as a board without PSRAM, so the large games are copied into flash the first time they are started. Set it to **NO** to return to normal. The setting is stored in the flash of the board, not on the SD card, and a firmware update can reset it to **NO**.
+**Disable PSRAM** is a testing aid: set to **YES**, it restarts the board when the settings are closed. The board then runs as a board without PSRAM, so the large games are copied into flash the first time they are started. Set it to **NO** to return to normal. The setting is stored in the flash of the board, not on the SD card, and a firmware update can reset it to **NO**.
+
+### Graphical menu
+
+<img src="docs/screenshots/graphical-menu.png" alt="The splash screen, the settings over a running game, the game's DIP switches and a message about the game files">
+
+- The settings and the messages have the same look, with the colors selected with **Theme** in the settings menu: *Dark*, *Light* or *NES grey*. The settings open in a panel; during a game, the game remains visible around and through it.
+- Changed settings are saved when the settings are closed, also when that is done with an entry such as *Reset Game*. **UNDO** takes back the changes made since the settings were opened, and **DEFAULT** restores the default values; SELECT goes to these two buttons. A change that restarts the board or the game asks for confirmation first.
+- The monitor of the cabinet on the splash screen shows a title screen and a few seconds of the game, repeated for as long as the splash screen is shown.
+- A short tune is played with the splash screen, and the line under the title ends in a firework on its last chord. The game menu then appears. The tune starts 4 seconds after the video signal, because a monitor needs a few seconds before it shows a picture. Any button closes the splash screen and ends the tune. The tune can be turned off with **Startup tune** in the settings menu. The splash screen is not shown when the emulator is started from pico-bootLoader.
+- With **Button clicks** in the settings menu, a short click is heard when a button is pressed in the game menu or the settings. It is off by default.
+- **System info** in the settings menu shows the version, the board the program was built for, a QR code that links to this repository, and the available space and size of the SD card, the flash memory, the internal SRAM and PSRAM.
 
 ### DIP switches
 
-While a game is running, the settings menu also lists the DIP switches of that game, at most eight rows. They do not appear in the game menu.
+While a game is running, the settings menu also lists the DIP switches of that game, at most eight rows, under a heading of their own. They do not appear in the game menu.
 
-- **SAVE** with a changed switch restarts the game, as the game reads its switches when it starts. The game in progress is lost; the high score table is kept. **SAVE** without a changed switch does not restart the game.
-- **CANCEL** leaves the switches as they were.
-- **DEFAULT** selects the values shown in bold below, which take effect when saved. These are the settings the game has when nothing was changed. In Galaga and Dig Dug, demo sounds are off by default, as in Galagino; MAME's default is on.
+- A changed switch restarts the game when the settings are closed, as the game reads its switches when it starts. The menu asks for confirmation first, because the game in progress is lost. The high score table is kept.
+- **UNDO** leaves the switches as they were.
+- **DEFAULT** selects the values shown in bold below. These are the settings the game has when nothing was changed. In Galaga and Dig Dug, demo sounds are off by default, as in Galagino; MAME's default is on.
 
 | Setting | Pac-Man | Galaga | Donkey Kong | Dig Dug |
 | --- | --- | --- | --- | --- |
@@ -540,6 +576,8 @@ tools/capture_footage.sh ~/roms/arcade /tmp/gal_footage
 tools/mkartwork.py --footage /tmp/gal_footage --bootloader ../pico-bootLoader/emu/assets
 ```
 
+The picture of the splash screen (`splash_picture.h`) is made from `assets/SplashPicture.png` with pico_shared's `tools/mkpicture8.py`. The moving picture on the cabinet's monitor is made by the same tool from frames of Pac-Man, captured with the host harness.
+
 ### Host test harness
 
 The emulator in `galagino/` is plain C without Pico dependencies, and also builds for Linux. The host test harness in `hosttest/` runs the games and the game menu on a PC, writes frames and sound to files or shows them live in a window, and checks the Z80 core, the flash cache and the ROM conversion. See [hosttest/README.md](hosttest/README.md).
@@ -558,6 +596,12 @@ The emulator in `galagino/` is plain C without Pico dependencies, and also build
 - miniz (inflate and CRC32): Rich Geldreich and others; see the licence text in [third_party/miniz/miniz.c](third_party/miniz/miniz.c).
 - updateAll, the ROM set installer included in the releases as `updateAll.exe`: [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader/tree/main/updateAll), under the GNU General Public License v3.0, built with miniz and cJSON (MIT licence). Its source is in that repository.
 - Framework, menu, display, audio and controller support: [pico_shared](https://github.com/PicoPlus-devel/pico_shared) and the sister projects listed above.
+
+### Use of AI
+
+The adaptation of the emulation to the RP2350, the board glue, the host harness and the performance and memory work were developed by Frank Hoedemakers with the help of [Anthropic Claude](https://www.anthropic.com/claude) (Opus 5.5, Opus 5.6 and Fable 5.2).
+
+### Licence
 
 pico-galagino is distributed under the GNU General Public License v3.0; see [LICENSE](LICENSE).
 

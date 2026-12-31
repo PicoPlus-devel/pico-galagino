@@ -8,7 +8,8 @@
  * and to the settings menu.
  *
  * Like the other arcade games of this family there is no ROM browser:
- *   - menu() is never called; only the settings menu (SELECT + START) is used.
+ *   - menu() is never called; only the settings menu is used (SELECT + START, or SELECT alone
+ *     outside a game).
  *     In a game, its "Quit game" returns to the game menu.
  *   - each game reads its ROM set from its own folder below /roms/arcade: the
  *     MAME zip as is, or its files unzipped. The game menu lists the games whose
@@ -42,6 +43,7 @@
 // (bootloader builds only, see pico_shared/attract.h).
 FRENS_ATTRACT_DIRS("/roms/arcade");
 #include "FrensFonts.h"
+#include "arcade_ui.h"
 #include "gamepad.h"
 #include "gpio_gamepad.h"
 #include "pwm_audio.h"
@@ -153,8 +155,8 @@ static uint64_t lastFrameUs = 0;
         [MOPT_FRAMESKIP] = 0,                                                           \
         [MOPT_DISPLAY_MODE] = HSTX && ENABLEDVI,                                        \
         [MOPT_EXTERNAL_AUDIO] = EXT_AUDIO_IS_ENABLED,                                   \
-        [MOPT_FONT_COLOR] = 0,                                                          \
-        [MOPT_FONT_BACK_COLOR] = 0,                                                     \
+        [MOPT_FONT_COLOR] = 1,                                                          \
+        [MOPT_FONT_BACK_COLOR] = 1,                                                     \
         [MOPT_FRUITJAM_VUMETER] = ENABLE_VU_METER,                                      \
         [MOPT_VOLUME_CONTROL] = FRENS_VOLUME_CONTROL,                                   \
         [MOPT_DMG_PALETTE] = 0,            /* Game Boy */                               \
@@ -180,6 +182,11 @@ static uint64_t lastFrameUs = 0;
         [MOPT_BUTTON_LAYOUT] = 1, /* NES or SNES: pads with four face buttons */        \
         [MOPT_TATE_MODE] = 1,     /* the games are vertical */                          \
         [MOPT_DISABLE_PSRAM] = 2, /* showSettingsMenu(true) in the game menu as well */ \
+        [MOPT_DATE_TIME] = 0,     /* ROM browser only */                                \
+        [MOPT_TEAR_FREE] = 0,                                                           \
+        [MOPT_REBOOT] = 0,        /* shown regardless */                                \
+        [MOPT_BOX_ART] = 0,       /* ROM browser only */                                \
+        [MOPT_MENU_TUNE] = 1,     /* no ROM browser that offers it */                   \
     }
 
 int8_t g_settings_visibility_galagino_game[MOPT_COUNT] = GALAGINO_VISIBILITY(1);
@@ -227,6 +234,21 @@ static bool setTallCanvas(bool tall)
     return true;
 }
 
+// The 320x240 canvas for the settings menu, with the picture on it: it stays
+// visible behind the menu. Right after the display has shown a whole picture:
+// this takes about as long as it is blanked then, a millisecond.
+static void menuCanvas()
+{
+    if (fbWidth == SCREENWIDTH && fbHeight == SCREENHEIGHT)
+        return;
+    Frens::waitForVSync();
+    if (!Frens::setFrameSize(SCREENWIDTH, SCREENHEIGHT))
+        panic("Frens::setFrameSize(%d, %d) failed\n", SCREENWIDTH, SCREENHEIGHT);
+    ArcadeUi::toMenuCanvas(Frens::getFrameBufferLine(0), fbWidth, fbHeight);
+    fbWidth = SCREENWIDTH;
+    fbHeight = SCREENHEIGHT;
+}
+
 static inline uint16_t *fbLine(int line)
 {
     return Frens::getFrameBufferLine(line);
@@ -238,24 +260,12 @@ static inline uint16_t rgb(uint8_t r, uint8_t g, uint8_t b)
 }
 
 // ---------------------------------------------------------------------------
-// Text on the framebuffer, for the error screens and the FPS overlay.
-// pico_shared's putText() only works inside its own menus, but the 8x8 font is
-// exported.
+// Text on the framebuffer, for the FPS overlay; the pages are pico_shared's
+// (arcade_ui.h), in the graphical menu's look.
 // ---------------------------------------------------------------------------
-static void screenClear(uint16_t bg)
-{
-    setTallCanvas(false);
-    for (int y = 0; y < SCREENHEIGHT; y++)
-    {
-        uint16_t *dst = fbLine(y);
-        for (int x = 0; x < SCREENWIDTH; x++)
-            dst[x] = bg;
-    }
-}
-
 // col/row in 8x8 cells of the canvas (40x30 on the 320x240 one); col < 0
 // centres the text.
-static void screenText(int col, int row, const char *s, uint16_t fg, uint16_t bg)
+static void overlayText(int col, int row, const char *s, uint16_t fg, uint16_t bg)
 {
     const int cols = fbWidth / FONT_CHAR_WIDTH;
     const int len = (int)strlen(s);
@@ -277,139 +287,156 @@ static void screenText(int col, int row, const char *s, uint16_t fg, uint16_t bg
     }
 }
 
-#define SCR_BG rgb(0, 0, 0)
-#define SCR_FG rgb(200, 200, 200)
-#define SCR_HI rgb(255, 64, 64)
-#define SCR_FILE rgb(255, 255, 255)
-#define SCR_OK rgb(64, 255, 64)
-#define SCR_FLASH rgb(64, 224, 255)
-#define SCR_DIM rgb(96, 96, 96)
-#define SCR_NOROOM rgb(176, 32, 32)
+#define PROGRAM "picoGalagino"
 
 static void gameDir(int game, char *buf, size_t n)
 {
     snprintf(buf, n, ROMROOT "/%s", gal_games[game].folder);
 }
 
+// A page of text, on the 320x240 canvas.
+static void newPage()
+{
+    setTallCanvas(false);
+    ArcadeUi::page(PROGRAM);
+}
+
 // No SD card, or no complete ROM set.
+static const char NO_GAMES_MORE[] = ", with USB drive mode"; // after "SELECT Settings"
 static void drawNoGamesScreen()
 {
-    int row = 2;
+    int row = 3;
 
-    screenClear(SCR_BG);
-    screenText(-1, row++, "picoGalagino", SCR_HI, SCR_BG);
-    row++;
+    newPage();
+    ArcadeUi::settingsLine(NO_GAMES_MORE);
     if (!sdOk)
     {
-        screenText(1, row++, "No SD card found.", SCR_HI, SCR_BG);
+        ArcadeUi::text(1, row++, "No SD card found.", MenuGfx::WARN);
+        return;
     }
-    else
-    {
-        screenText(1, row++, "No game found.", SCR_HI, SCR_BG);
-        row++;
-        screenText(1, row++, "Each game reads its MAME ROM set", SCR_FG, SCR_BG);
-        screenText(1, row++, "from its own folder, for example", SCR_FG, SCR_BG);
-        screenText(3, row++, ROMROOT "/GALAGA/galaga.zip", SCR_FILE, SCR_BG);
-        screenText(1, row++, "as a zip or unzipped. The README", SCR_FG, SCR_BG);
-        screenText(1, row++, "lists the folders and zips.", SCR_FG, SCR_BG);
-        row++;
-        screenText(1, row++, "pico-bootLoader's updateAll fills", SCR_FG, SCR_BG);
-        screenText(1, row++, "a card with every set.", SCR_FG, SCR_BG);
-    }
-    screenText(1, 26, "SELECT+START opens settings, which", SCR_HI, SCR_BG);
-    screenText(1, 27, "can enter USB drive mode.", SCR_HI, SCR_BG);
+    ArcadeUi::text(1, row++, "No game found.", MenuGfx::WARN);
+    row++;
+    ArcadeUi::text(1, row++, "Each game reads its MAME ROM set");
+    ArcadeUi::text(1, row++, "from its own folder, for example");
+    ArcadeUi::text(3, row++, ROMROOT "/GALAGA/galaga.zip", MenuGfx::FOLDER);
+    ArcadeUi::text(1, row++, "as a zip or unzipped. The README");
+    ArcadeUi::text(1, row++, "lists the folders and zips.");
+    row++;
+    ArcadeUi::text(1, row++, "pico-bootLoader's updateAll fills");
+    ArcadeUi::text(1, row++, "a card with every set.");
 }
 
 // A game whose set looked complete could not be started.
 static void drawFailedScreen(int game, uint32_t found)
 {
-    char buf[48];
-    int row = 2;
     const gal_game_info_t *g = &gal_games[game];
 
-    screenClear(SCR_BG);
+    setTallCanvas(false);
+    if (gal_set_complete((gal_game_id_t)game, found))
+    {
+        ArcadeUi::failed(PROGRAM, g->title,
+                         gal_needs_copy((gal_game_id_t)game) ? "It could not be copied into flash." : "Not enough memory.");
+        return;
+    }
+    char buf[48];
+    int row = 3, shown = 0, missing = 0;
+    printf("%s could not be started: files are missing\n", g->title);
+    ArcadeUi::page(PROGRAM);
+    ArcadeUi::settingsLine();
     snprintf(buf, sizeof(buf), "%s could not be started.", g->title);
-    screenText(1, row++, buf, SCR_HI, SCR_BG);
+    ArcadeUi::text(1, row++, buf, MenuGfx::WARN);
     row++;
-    if (!gal_set_complete((gal_game_id_t)game, found))
+    ArcadeUi::text(1, row++, "These files could not be read:");
+    for (int i = 0; i < g->nfiles; i++)
     {
-        screenText(1, row++, "These files could not be read:", SCR_FG, SCR_BG);
-        int shown = 0, missing = 0;
-        for (int i = 0; i < g->nfiles; i++)
+        if (found & (1u << i))
+            continue;
+        missing++;
+        if (shown < 14)
         {
-            if (found & (1u << i))
-                continue;
-            missing++;
-            if (shown < 12)
-            {
-                snprintf(buf, sizeof(buf), "  %s", g->files[i].name);
-                screenText(1, row++, buf, SCR_FILE, SCR_BG);
-                shown++;
-            }
-        }
-        if (missing > shown)
-        {
-            snprintf(buf, sizeof(buf), "  ...and %d more", missing - shown);
-            screenText(1, row++, buf, SCR_FG, SCR_BG);
+            ArcadeUi::text(3, row++, g->files[i].name, MenuGfx::FOLDER);
+            shown++;
         }
     }
-    else if (gal_needs_copy((gal_game_id_t)game))
+    if (missing > shown)
     {
-        screenText(1, row++, "It could not be copied into flash.", SCR_FG, SCR_BG);
+        snprintf(buf, sizeof(buf), "...and %d more", missing - shown);
+        ArcadeUi::text(3, row++, buf);
     }
-    else
-    {
-        screenText(1, row++, "Not enough memory.", SCR_FG, SCR_BG);
-    }
-    screenText(1, 27, "Press START to return to the menu.", SCR_HI, SCR_BG);
+    ArcadeUi::text(1, 24, "START Continue", MenuGfx::SOFT);
 }
 
 // A large game is about to be copied into flash: the board restarts for it.
 static void drawCopyScreen(int game)
 {
     char buf[48];
-    screenClear(SCR_BG);
+    newPage();
     snprintf(buf, sizeof(buf), "%s runs from flash.", gal_games[game].title);
-    screenText(1, 10, buf, SCR_HI, SCR_BG);
-    screenText(1, 12, "Its ROM set is copied there once:", SCR_FG, SCR_BG);
-    screenText(1, 13, "the board restarts and copies it,", SCR_FG, SCR_BG);
-    screenText(1, 14, "which takes a few seconds.", SCR_FG, SCR_BG);
+    ArcadeUi::text(-1, 10, buf);
+    ArcadeUi::text(-1, 12, "Its ROM set is copied there once:", MenuGfx::SOFT);
+    ArcadeUi::text(-1, 13, "the board restarts and copies it,", MenuGfx::SOFT);
+    ArcadeUi::text(-1, 14, "which takes a few seconds.", MenuGfx::SOFT);
 }
 
 // The loading screen: probeGames() shows each game as it looks for its set,
 // in two columns by title, coloured by what it found. Not after the restart
 // for a copy into flash, which starts the game at once.
 static constexpr int PROBE_ROWS = (GAL_GAME_COUNT + 1) / 2;
-static_assert(PROBE_ROWS <= 24, "the game list must fit between the header and the legend");
+static constexpr int PROBE_TOP = 18;   // the first row, below the header; the rows are as high as the font
+static constexpr int LEGEND_TOP = 215; // above the footer
+static_assert(PROBE_TOP + PROBE_ROWS * FONT_CHAR_HEIGHT <= LEGEND_TOP, "the game list must fit above the legend");
+static constexpr MenuGfx::Ink FOUND = MenuGfx::TEXT, IN_FLASH = MenuGfx::FOLDER, MISSING = MenuGfx::SOFT,
+                              NO_ROOM = MenuGfx::WARN;
 static bool probeShown = false;
 
 static void drawProbeScreen()
 {
     probeShown = true;
-    screenClear(SCR_BG);
-    screenText(-1, 1, sdOk ? "picoGalagino: looking for ROM sets" : "picoGalagino: no SD card", SCR_HI, SCR_BG);
-    // "found  in flash  missing  needs PSRAM", centred
-    screenText(1, 28, "found", SCR_OK, SCR_BG);
-    screenText(8, 28, "in flash", SCR_FLASH, SCR_BG);
-    screenText(18, 28, "missing", SCR_DIM, SCR_BG);
-    screenText(27, 28, "needs PSRAM", SCR_NOROOM, SCR_BG);
+    newPage();
+    const ArcadeUi::Drawing d;
+    if (!d)
+        return;
+    ArcadeUi::footer(sdOk ? "Looking for the ROM sets..." : "No SD card found");
+    for (int y = LEGEND_TOP; y < LEGEND_TOP + FONT_CHAR_HEIGHT; y++)
+    {
+        MenuGfx::Canvas::line(y, MenuGfx::BG);
+        MenuGfx::Canvas::text(8, LEGEND_TOP, 64, "found", FOUND);
+        MenuGfx::Canvas::text(72, LEGEND_TOP, 140, "in flash", IN_FLASH);
+        MenuGfx::Canvas::text(148, LEGEND_TOP, 216, "missing", MISSING);
+        MenuGfx::Canvas::text(224, LEGEND_TOP, 316, "needs PSRAM", NO_ROOM);
+        MenuGfx::Canvas::show();
+    }
 }
 
-static void drawProbeResult(int game, uint16_t fg)
+// Game `game` is known: its row, with the other game in it when that is known
+// as well. inks: per game what was found, BG for the games still to come.
+static void drawProbeResult(int game, const MenuGfx::Ink *inks)
 {
-    if (probeShown)
-        screenText(game < PROBE_ROWS ? 1 : 21, 3 + game % PROBE_ROWS, gal_games[game].title, fg, SCR_BG);
+    const ArcadeUi::Drawing d;
+    if (!probeShown || !d)
+        return;
+    const int left = game % PROBE_ROWS, right = left + PROBE_ROWS;
+    const int top = PROBE_TOP + left * FONT_CHAR_HEIGHT;
+    for (int y = top; y < top + FONT_CHAR_HEIGHT; y++)
+    {
+        MenuGfx::Canvas::line(y, MenuGfx::BG);
+        if (inks[left] != MenuGfx::BG)
+            MenuGfx::Canvas::text(8, top, 158, gal_games[left].title, inks[left]);
+        if (right < GAL_GAME_COUNT && inks[right] != MenuGfx::BG)
+            MenuGfx::Canvas::text(166, top, 316, gal_games[right].title, inks[right]);
+        MenuGfx::Canvas::show();
+    }
 }
 
-// the header becomes the count
+// the footer becomes the count
 static void drawProbeCount(int playable, int supported)
 {
-    if (!probeShown)
+    const ArcadeUi::Drawing d;
+    if (!probeShown || !d)
         return;
     char line[48];
-    snprintf(line, sizeof(line), "picoGalagino: %d of %d games", playable, supported);
-    screenText(0, 1, "                                        ", SCR_BG, SCR_BG);
-    screenText(-1, 1, line, SCR_HI, SCR_BG);
+    snprintf(line, sizeof(line), "%d of %d games can be played", playable, supported);
+    ArcadeUi::footer(line);
 }
 
 // ---------------------------------------------------------------------------
@@ -655,37 +682,42 @@ static gal_games_t probeGames()
     gal_games_t mask = gal_flash_games();
     char dir[48];
     int supported = 0, playable = 0;
+    MenuGfx::Ink inks[GAL_GAME_COUNT] = {}; // BG: not looked for yet
+    const auto result = [&](int game, MenuGfx::Ink ink) {
+        inks[game] = ink;
+        drawProbeResult(game, inks);
+    };
     for (int g = 0; g < GAL_GAME_COUNT; g++)
     {
         if (!gal_supported((gal_game_id_t)g))
         {
-            drawProbeResult(g, SCR_DIM);
+            result(g, MISSING);
             continue;
         }
         supported++;
         if (mask & GAL_GAME_BIT(g))
         {
             printf("%-16s in flash\n", gal_games[g].title);
-            drawProbeResult(g, SCR_FLASH);
+            result(g, IN_FLASH);
             playable++;
             continue;
         }
         if (!sdOk)
         {
-            drawProbeResult(g, SCR_DIM);
+            result(g, MISSING);
             continue;
         }
         if (!gal_available((gal_game_id_t)g))
         {
             printf("%-16s needs PSRAM or a larger flash\n", gal_games[g].title);
-            drawProbeResult(g, SCR_NOROOM);
+            result(g, NO_ROOM);
             continue;
         }
         gameDir(g, dir, sizeof(dir));
         const uint32_t found = gal_probe((gal_game_id_t)g, &romIo, dir);
         const bool complete = gal_set_complete((gal_game_id_t)g, found);
         printf("%-16s %s\n", gal_games[g].title, complete ? "found" : "not found");
-        drawProbeResult(g, complete ? SCR_OK : SCR_DIM);
+        result(g, complete ? FOUND : MISSING);
         if (complete)
         {
             mask |= GAL_GAME_BIT(g);
@@ -1169,7 +1201,7 @@ static void __noinline __not_in_flash_func(presentFrame)()
         // In the left border: one cell in from the corner a TV that overscans
         // cuts off when upright (48 px), at its edge in tate (16 px) and in the
         // 16-px column of the tall canvas (64 px in from the screen edge).
-        screenText(orient == GAL_ORIENT_UPRIGHT ? 1 : 0, 1, s, rgb(255, 255, 255), rgb(0, 0, 0));
+        overlayText(orient == GAL_ORIENT_UPRIGHT ? 1 : 0, 1, s, rgb(255, 255, 255), rgb(0, 0, 0));
     }
     if (menuFrame)
         display_frame_end();
@@ -1479,6 +1511,35 @@ static void attractNext()
 // ---------------------------------------------------------------------------
 // Once per frame
 // ---------------------------------------------------------------------------
+static bool menuWaitRelease = false; // the game menu waits until all buttons are up
+
+// What the game menu gets, by the buttons' names as in the other emulators'
+// lists: A plays, whatever the role of A in the games, and so does START. The
+// other face buttons only stop attract mode. The sound of the buttons, too.
+static uint16_t menuInputs(uint16_t in, uint32_t buttons, uint32_t pad2)
+{
+    typedef io::GamePadState::Button B;
+    static uint16_t last = 0;
+    in &= ~(uint16_t)(GAL_BTN_FIRE | GAL_BTN_EXTRA);
+    if (!(buttons & B::SELECT)) // SELECT with a button is a combination
+    {
+        if (buttons & B::A)
+            in |= GAL_BTN_FIRE;
+        if (buttons & (B::B | B::X | B::Y))
+            in |= GAL_BTN_EXTRA;
+    }
+    if (menuWaitRelease)
+    {
+        menuWaitRelease = (buttons | pad2) != 0;
+        in = 0;
+    }
+    const uint16_t pressed = in & ~last;
+    last = in;
+    menuClicks(pressed & (GAL_BTN_UP | GAL_BTN_DOWN | GAL_BTN_LEFT | GAL_BTN_RIGHT),
+               pressed & (GAL_BTN_FIRE | GAL_BTN_START));
+    return in;
+}
+
 static void processPerFrame()
 {
     paceFrame(false);
@@ -1532,7 +1593,7 @@ static void processPerFrame()
         hiscoreFlush(); // the settings menu can restart the board
         g_settings_visibility =
             (state == State::Game) ? g_settings_visibility_galagino_game : g_settings_visibility_galagino_menu;
-        setTallCanvas(false); // the settings menu draws on the 320x240 canvas
+        menuCanvas(); // the settings menu draws on the 320x240 canvas
         int rval = showSettingsMenu(true);
 
         // menu.cpp saves only down the SAVE path; `settings` only ever holds
@@ -1567,12 +1628,20 @@ static void processPerFrame()
             enterMenu(); // the settings menu covered the reason; go back
         }
         bordersValid = false; // the menu drew over the whole screen
+        menuWaitRelease = true; // the button that closed it does not start a game
         paceFrame(true);
         lastFrameUs = Frens::time_us();
         return;
     }
 
     uint16_t in = mapInputs(buttons, roles, pad2);
+    // Without a game, SELECT pressed and let go alone (a coin in a game) opens
+    // the settings menu too, as in the other emulators' lists.
+    if (state != State::Game && (in & GAL_BTN_COIN))
+    {
+        showSettings = true;
+        return;
+    }
 #ifdef GALAGINO_AUTOSTART
     {
         // profiling builds: a coin after 15 s (the longest boot, Xevious's, is
@@ -1624,8 +1693,7 @@ static void processPerFrame()
     }
     case State::Menu:
     {
-        memset(audioBuf, 0, sizeof(audioBuf));
-        audioPending = true;
+        in = menuInputs(in, buttons, pad2);
         const int game = gal_menu_frame(in);
         if (game >= 0)
         {
@@ -1640,6 +1708,7 @@ static void processPerFrame()
         break;
     }
     case State::Failed:
+        ArcadeUi::settingsLine();
         if (buttons | pad2)
             attractGame = false;
         if (in & GAL_BTN_START)
@@ -1653,6 +1722,7 @@ static void processPerFrame()
         }
         break;
     case State::NoGames:
+        ArcadeUi::settingsLine(NO_GAMES_MORE);
 #if FRENS_ATTRACT_APP
         if (Frens::attractActive())
             Frens::attractNext(); // nothing to show
@@ -1734,12 +1804,13 @@ int main()
     openFlashCache(); // without a card initAll() did not; the games in it still play
     if (copiedGame < 0)
     {
+        const bool splashShown = ArcadeUi::splash();
         drawProbeScreen();
         // The display takes a few seconds to lock on to the signal initAll()
-        // has just started, and the check would be over before it shows. Wait
-        // 180 frames, as pico-infonesPlus does before a game
-        // (menuPumpBlankFrames()), with the loading screen already up.
-        const uint32_t displayUp = displayFrameCounter() + 180;
+        // has just started, and the check would be over before it shows. Without
+        // the splash screen, which takes longer, wait 180 frames with the
+        // loading screen already up.
+        const uint32_t displayUp = displayFrameCounter() + (splashShown ? 0 : 180);
         while ((int32_t)(displayFrameCounter() - displayUp) < 0)
             tuh_task();
     }
