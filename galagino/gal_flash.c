@@ -37,7 +37,7 @@
 #include "romload.h"
 
 #define MAGIC 0x434c4147u /* "GALC" */
-#define VERSION 2
+#define VERSION 3 /* raised when the numbers of the games (gal_game_id_t) change */
 #define HDR_SIZE 256
 #define PAGE 256
 #define SECTOR 4096

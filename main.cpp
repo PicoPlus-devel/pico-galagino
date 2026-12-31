@@ -379,9 +379,11 @@ static void drawCopyScreen(int game)
 }
 
 // The loading screen: probeGames() shows each game as it looks for its set,
-// in two columns by title, coloured by what it found. Not after the restart
+// in three columns by title, coloured by what it found. Not after the restart
 // for a copy into flash, which starts the game at once.
-static constexpr int PROBE_ROWS = (GAL_GAME_COUNT + 1) / 2;
+static constexpr int PROBE_COLS = 3;
+static constexpr int PROBE_X[PROBE_COLS + 1] = {4, 108, 207, 322}; // as wide as the titles in them
+static constexpr int PROBE_ROWS = (GAL_GAME_COUNT + PROBE_COLS - 1) / PROBE_COLS;
 static constexpr int PROBE_TOP = 18;   // the first row, below the header; the rows are as high as the font
 static constexpr int LEGEND_TOP = 215; // above the footer
 static_assert(PROBE_TOP + PROBE_ROWS * FONT_CHAR_HEIGHT <= LEGEND_TOP, "the game list must fit above the legend");
@@ -408,22 +410,21 @@ static void drawProbeScreen()
     }
 }
 
-// Game `game` is known: its row, with the other game in it when that is known
+// Game `game` is known: its row, with the other games in it when those are known
 // as well. inks: per game what was found, BG for the games still to come.
 static void drawProbeResult(int game, const MenuGfx::Ink *inks)
 {
     const ArcadeUi::Drawing d;
     if (!probeShown || !d)
         return;
-    const int left = game % PROBE_ROWS, right = left + PROBE_ROWS;
-    const int top = PROBE_TOP + left * FONT_CHAR_HEIGHT;
+    const int row = game % PROBE_ROWS;
+    const int top = PROBE_TOP + row * FONT_CHAR_HEIGHT;
     for (int y = top; y < top + FONT_CHAR_HEIGHT; y++)
     {
         MenuGfx::Canvas::line(y, MenuGfx::BG);
-        if (inks[left] != MenuGfx::BG)
-            MenuGfx::Canvas::text(8, top, 158, gal_games[left].title, inks[left]);
-        if (right < GAL_GAME_COUNT && inks[right] != MenuGfx::BG)
-            MenuGfx::Canvas::text(166, top, 316, gal_games[right].title, inks[right]);
+        for (int col = 0, g = row; col < PROBE_COLS && g < GAL_GAME_COUNT; col++, g += PROBE_ROWS)
+            if (inks[g] != MenuGfx::BG)
+                MenuGfx::Canvas::text(PROBE_X[col], top, PROBE_X[col + 1] - 3, gal_games[g].title, inks[g]);
         MenuGfx::Canvas::show();
     }
 }
@@ -497,8 +498,9 @@ static void ffClose(void *ctx, void *file)
 // buffers can leave little of the heap (about 13 KB on the Fruit Jam with Disable
 // PSRAM), so a 16 KB loose 1942 file, or a zip entry plus the inflate state, would
 // make malloc panic. There they come from the free part of the game's SRAM arena,
-// and from the heap only when that is full: when a large game is copied into flash,
-// which runs before the display starts, with the heap still free.
+// and from the heap only when that is full: when a large game is copied into flash.
+// The display runs then as well, for the progress screen, so little may be asked for
+// there: load_loose() in romload.c needs no buffer.
 static void *ffAlloc(void *ctx, uint32_t size)
 {
     (void)ctx;
@@ -1167,8 +1169,9 @@ static void __noinline __not_in_flash_func(presentFrame)()
     const bool showFps = settings.flags.displayFrameRate;
 
     // Tate off: the tall canvas. Also follows the height of the picture from
-    // one game to the next.
-    if (setTallCanvas(orient == GAL_ORIENT_UPRIGHT))
+    // one game to the next. A game for a horizontal monitor (Track & Field) is
+    // shown unturned on the 320x240 canvas, whatever Tate mode says.
+    if (setTallCanvas(orient == GAL_ORIENT_UPRIGHT && !gal_landscape()))
         bordersValid = false;
     if (fbWidth != SCREENWIDTH)
         orient = GAL_ORIENT_UPRIGHT_FULL;
@@ -1311,10 +1314,15 @@ static uint32_t readPads(uint16_t wii, uint32_t *pad2, uint32_t *roles)
 //   Y           fire
 //   B           the game's second button (gal_has_extra_button: 1942's loop),
 //               else fire as well
-//   A or X      fire
+//   A or X      fire, or the third button of a game that has one, which L, R and
+//               C are as well (gal_third_button(): Track & Field's jump)
 // A NES pad or a keyboard plays Y on its B and B on its A, so B fires and A is
 // the second button; so does a pad with four in the NES button layout (the
 // Button Layout setting, NES by default), which fires with its Y as well.
+//
+// A pad with two face buttons has no third one. Where the d-pad is free the core
+// takes UP for it; where it is not (Super Basketball's pass), B and A together
+// are the third button, and do not play as themselves.
 //
 // Y and B, when they fire, each have their own rapid fire setting, named for a
 // NES pad: Rapid Fire on B for Y, on A for B. So one of them can fire single
@@ -1400,6 +1408,14 @@ static uint16_t mapInputs(uint32_t buttons, uint32_t roles, uint32_t pad2)
     // Rapid fire: 4 frames pressed, 4 released. Only in a game: in the game
     // menu every pulse would be a new press of fire, which starts a game.
     const bool rapidPhase = gal_running() < 0 || (frame & 4) != 0;
+    if (const int third = gal_running() >= 0 ? gal_third_button((gal_game_id_t)gal_running()) : 0)
+    {
+        const uint32_t both = B::Y | B::B, others = B::A | B::X | B::L | B::R | B::C;
+        const bool chord = third == GAL_THIRD_CHORD && (g & both) == both;
+        if (chord || (g & others))
+            in |= GAL_BTN_EXTRA2;
+        g &= ~(others | (chord ? both : 0));
+    }
     if (((g & B::Y) && (!settings.flags.rapidFireOnB || rapidPhase)) || (g & (B::A | B::X)))
         in |= GAL_BTN_FIRE;
     if (g & B::B)

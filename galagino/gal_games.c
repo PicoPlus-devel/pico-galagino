@@ -827,6 +827,217 @@ static const gal_romfile_t xevious_files[] = {
     {"xvi-2.7n", 0x550f06bc, 0x0100, 10, 0x0100},
 };
 
+/* MAME gberet. */
+static const gal_romfile_t gberet_files[] = {
+    {"577l03.10c", 0xae29e4ff, 0x4000, 0, 0x0000}, /* program */
+    {"577l02.8c", 0x240836a5, 0x4000, 0, 0x4000},
+    {"577l01.7c", 0x41fa3e1f, 0x4000, 0, 0x8000},
+    {"577l07.3f", 0x4da7bd1b, 0x4000, 1, 0x0000}, /* tiles */
+    {"577l06.5e", 0x0f1cb0ca, 0x4000, 2, 0x0000}, /* sprites */
+    {"577l05.4e", 0x523a8b66, 0x4000, 2, 0x4000},
+    {"577l08.4f", 0x883933a4, 0x4000, 2, 0x8000},
+    {"577l04.3e", 0xccecda4c, 0x4000, 2, 0xc000},
+    {"577h09.2f", 0xc15e7c80, 0x0020, 3, 0x0000}, /* PROMs */
+    {"577h11.6f", 0x2a1a992b, 0x0100, 3, 0x0020},
+    {"577h10.5f", 0xe9de1e53, 0x0100, 3, 0x0120},
+};
+
+/* MAME hyperspt. */
+static const gal_romfile_t hyperspt_files[] = {
+    {"c01", 0x0c720eeb, 0x2000, 0, 0x0000}, /* program */
+    {"c02", 0x560258e0, 0x2000, 0, 0x2000},
+    {"c03", 0x9b01c7e6, 0x2000, 0, 0x4000},
+    {"c04", 0x10d7e9a2, 0x2000, 0, 0x6000},
+    {"c05", 0xb105a8cd, 0x2000, 0, 0x8000},
+    {"c06", 0x1a34a849, 0x2000, 0, 0xa000},
+    {"c10", 0x3dc1a6ff, 0x2000, 4, 0x0000}, /* sound CPU */
+    {"c09", 0x9b525c3e, 0x2000, 4, 0x2000},
+    {"c14", 0xc72d63be, 0x2000, 2, 0x0000}, /* sprites */
+    {"c13", 0x76565608, 0x2000, 2, 0x2000},
+    {"c12", 0x74d2cc69, 0x2000, 2, 0x4000},
+    {"c11", 0x66cbcb4d, 0x2000, 2, 0x6000},
+    {"c18", 0xed25e669, 0x2000, 2, 0x8000},
+    {"c17", 0xb145b39f, 0x2000, 2, 0xa000},
+    {"c16", 0xd7ff9f2b, 0x2000, 2, 0xc000},
+    {"c15", 0xf3d454e6, 0x2000, 2, 0xe000},
+    {"c26", 0xa6897eac, 0x2000, 1, 0x0000}, /* tiles */
+    {"c24", 0x5fb230c0, 0x2000, 1, 0x2000},
+    {"c22", 0xed9271a0, 0x2000, 1, 0x4000},
+    {"c20", 0x183f4324, 0x2000, 1, 0x6000},
+    {"c03_c27.bin", 0xbc8a5956, 0x0020, 3, 0x0000}, /* PROMs */
+    {"j12_c28.bin", 0x2c891d59, 0x0100, 3, 0x0020},
+    {"a09_c29.bin", 0x811a3f3f, 0x0100, 3, 0x0120},
+    {"c08", 0xe8f8ea78, 0x2000, 5, 0x0000}, /* speech */
+};
+
+/* MAME jailbrek. */
+static const gal_romfile_t jailbrek_files[] = {
+    {"507p03.11d", 0xa0b88dfd, 0x4000, 0, 0x0000}, /* program */
+    {"507p02.9d", 0x444b7d8e, 0x4000, 0, 0x4000},
+    {"507l08.4f", 0xe3b7a226, 0x4000, 1, 0x0000}, /* tiles */
+    {"507j09.5f", 0x504f0912, 0x4000, 1, 0x4000},
+    {"507j04.3e", 0x0d269524, 0x4000, 2, 0x0000}, /* sprites */
+    {"507j05.4e", 0x27d4f6f4, 0x4000, 2, 0x4000},
+    {"507j06.5e", 0x717485cb, 0x4000, 2, 0x8000},
+    {"507j07.3f", 0xe933086f, 0x4000, 2, 0xc000},
+    {"507j10.1f", 0xf1909605, 0x0020, 3, 0x0000}, /* PROMs */
+    {"507j11.2f", 0xf70bb122, 0x0020, 3, 0x0020},
+    {"507j13.7f", 0xd4fe5c97, 0x0100, 3, 0x0040},
+    {"507j12.6f", 0x0266c7db, 0x0100, 3, 0x0140},
+    {"507l01.8c", 0x0c8a3605, 0x4000, 4, 0x0000}, /* speech */
+};
+
+/* MAME pingpong. */
+static const gal_romfile_t pingpong_files[] = {
+    {"555_e04.7a", 0x18552f8f, 0x4000, 0, 0x0000}, /* program */
+    {"555_e03.6a", 0xae5f01e8, 0x4000, 0, 0x4000},
+    {"555_e01.7h", 0xd1d6f090, 0x2000, 1, 0x0000}, /* tiles */
+    {"555_e02.12c", 0x33c687e0, 0x2000, 2, 0x0000}, /* sprites */
+    {"555e06.3j", 0x3e04f06e, 0x0020, 3, 0x0000}, /* PROMs */
+    {"555e05.5h", 0x8456046a, 0x0100, 3, 0x0020},
+    {"555e07.11j", 0x09d96b08, 0x0100, 3, 0x0120},
+};
+
+/* MAME mikie. */
+static const gal_romfile_t mikie_files[] = {
+    {"n14.11c", 0xf698e6dd, 0x2000, 0, 0x0000}, /* program */
+    {"o13.12a", 0x826e7035, 0x4000, 0, 0x2000},
+    {"o17.12d", 0x161c25c8, 0x4000, 0, 0x6000},
+    {"n10.6e", 0x2cf9d670, 0x2000, 4, 0x0000}, /* sound CPU */
+    {"o11.8i", 0x3c82aaf3, 0x4000, 1, 0x0000}, /* tiles */
+    {"001.f1", 0xa2ba0df5, 0x4000, 2, 0x0000}, /* sprites */
+    {"003.f3", 0x9775ab32, 0x4000, 2, 0x4000},
+    {"005.h1", 0xba44aeef, 0x4000, 2, 0x8000},
+    {"007.h3", 0x31afc153, 0x4000, 2, 0xc000},
+    {"d19.1i", 0x8b83e7cf, 0x0100, 3, 0x0000}, /* PROMs */
+    {"d21.3i", 0x3556304a, 0x0100, 3, 0x0100},
+    {"d20.2i", 0x676a0669, 0x0100, 3, 0x0200},
+    {"d22.12h", 0x872be05c, 0x0100, 3, 0x0300},
+    {"d18.f9", 0x7396b374, 0x0100, 3, 0x0400},
+};
+
+/* MAME mrgoemon. */
+static const gal_romfile_t mrgoemon_files[] = {
+    {"621d01.10c", 0xb2219c56, 0x8000, 0, 0x0000}, /* program */
+    {"621d02.12c", 0xc3337a97, 0x8000, 0, 0x8000},
+    {"621a05.6d", 0xf0a6dfc5, 0x4000, 1, 0x0000}, /* tiles */
+    {"621d03.4d", 0x66f2b973, 0x8000, 2, 0x0000}, /* sprites */
+    {"621d04.5d", 0x47df6301, 0x8000, 2, 0x8000},
+    {"621a06.5f", 0x7c90de5f, 0x0020, 3, 0x0000}, /* PROMs */
+    {"621a08.7f", 0x2fb244dd, 0x0100, 3, 0x0020},
+    {"621a07.6f", 0x3980acdc, 0x0100, 3, 0x0120},
+};
+
+/* MAME roadf (set 1). */
+static const gal_romfile_t roadf_files[] = {
+    {"g05_g01.bin", 0xe2492a06, 0x2000, 0, 0x0000}, /* program */
+    {"g07_f02.bin", 0x0bf75165, 0x2000, 0, 0x2000},
+    {"g09_g03.bin", 0xdde401f8, 0x2000, 0, 0x4000},
+    {"g11_f04.bin", 0xb1283c77, 0x2000, 0, 0x6000},
+    {"g13_f05.bin", 0x0ad4d796, 0x2000, 0, 0x8000},
+    {"g15_f06.bin", 0xfa42e0ed, 0x2000, 0, 0xa000},
+    {"a17_d10.bin", 0xc33c927e, 0x2000, 4, 0x0000}, /* sound CPU */
+    {"j19_e14.bin", 0x16d2bcff, 0x4000, 2, 0x0000}, /* sprites */
+    {"g19_e18.bin", 0x490685ff, 0x4000, 2, 0x4000},
+    {"a14_e26.bin", 0xf5c738e2, 0x4000, 1, 0x0000}, /* tiles */
+    {"a12_d24.bin", 0x2d82c930, 0x2000, 1, 0x4000},
+    {"c14_e22.bin", 0xfbcfbeb9, 0x4000, 1, 0x6000},
+    {"c12_d20.bin", 0x5e0cf994, 0x2000, 1, 0xa000},
+    {"c03_c27.bin", 0x45d5e352, 0x0020, 3, 0x0000}, /* PROMs */
+    {"j12_c28.bin", 0x2955e01f, 0x0100, 3, 0x0020},
+    {"a09_c29.bin", 0x5b3b5f2a, 0x0100, 3, 0x0120},
+};
+
+/* MAME shaolins (set 1). */
+static const gal_romfile_t shaolins_files[] = {
+    {"477l03.d9", 0x2598dfdd, 0x2000, 0, 0x0000}, /* program */
+    {"477l04.d10", 0x0cf0351a, 0x4000, 0, 0x2000},
+    {"477l05.d11", 0x654037f8, 0x4000, 0, 0x6000},
+    {"477j06.a10", 0xff18a7ed, 0x2000, 1, 0x0000}, /* tiles */
+    {"477j07.a11", 0x5f53ae61, 0x2000, 1, 0x2000},
+    {"477j02.h15", 0xb94e645b, 0x4000, 2, 0x0000}, /* sprites */
+    {"477j01.h14", 0x61bbf797, 0x4000, 2, 0x4000},
+    {"477j10.a12", 0xb09db4b4, 0x0100, 3, 0x0000}, /* PROMs */
+    {"477j11.a13", 0x270a2bf3, 0x0100, 3, 0x0100},
+    {"477j12.a14", 0x83e95ea8, 0x0100, 3, 0x0200},
+    {"477j09.b8", 0xaa900724, 0x0100, 3, 0x0300},
+    {"477j08.f16", 0x80009cf5, 0x0100, 3, 0x0400},
+};
+
+/* MAME sbasketb (version I). */
+static const gal_romfile_t sbasketb_files[] = {
+    {"405g05.14j", 0x336dc0ab, 0x2000, 0, 0x0000}, /* program */
+    {"405i03.11j", 0xd33b82dd, 0x4000, 0, 0x2000},
+    {"405i01.9j", 0x1c09cc3f, 0x4000, 0, 0x6000},
+    {"405e13.7a", 0x1ec7458b, 0x2000, 4, 0x0000}, /* sound CPU */
+    {"405e12.22f", 0xe02c54da, 0x4000, 1, 0x0000}, /* tiles */
+    {"405h06.14g", 0xcfbbff07, 0x4000, 2, 0x0000}, /* sprites */
+    {"405h08.17g", 0xc75901b6, 0x4000, 2, 0x4000},
+    {"405h10.20g", 0x95bc5942, 0x4000, 2, 0x8000},
+    {"405e17.5a", 0xb4c36d57, 0x0100, 3, 0x0000}, /* PROMs */
+    {"405e16.4a", 0x0b7b03b8, 0x0100, 3, 0x0100},
+    {"405e18.6a", 0x9e533bad, 0x0100, 3, 0x0200},
+    {"405e20.19d", 0x8ca6de2f, 0x0100, 3, 0x0300},
+    {"405e19.16d", 0xe0bc782f, 0x0100, 3, 0x0400},
+    {"405e15.11f", 0x01bb5ce9, 0x2000, 5, 0x0000}, /* speech */
+};
+
+/* MAME tp84 (set 1). */
+static const gal_romfile_t tp84_files[] = {
+    {"388_f04.7j", 0x605f61c7, 0x2000, 0, 0x0000}, /* program */
+    {"388_05.8j", 0x4b4629a4, 0x2000, 0, 0x2000},
+    {"388_f06.9j", 0xdbd5333b, 0x2000, 0, 0x4000},
+    {"388_07.10j", 0xa45237c4, 0x2000, 0, 0x6000},
+    {"388_f08.10d", 0x36462ff1, 0x2000, 5, 0x0000}, /* second CPU */
+    {"388j13.6a", 0xc44414da, 0x2000, 4, 0x0000}, /* sound CPU */
+    {"388_h02.2j", 0x05c7508f, 0x2000, 1, 0x0000}, /* tiles */
+    {"388_d01.1j", 0x498d90b7, 0x2000, 1, 0x2000},
+    {"388_e09.12a", 0xcd682f30, 0x2000, 2, 0x0000}, /* sprites */
+    {"388_e10.13a", 0x888d4bd6, 0x2000, 2, 0x2000},
+    {"388_e11.14a", 0x9a220b39, 0x2000, 2, 0x4000},
+    {"388_e12.15a", 0xfac98397, 0x2000, 2, 0x6000},
+    {"388d14.2c", 0xd737eaba, 0x0100, 3, 0x0000}, /* PROMs */
+    {"388d15.2d", 0x2f6a9a2a, 0x0100, 3, 0x0100},
+    {"388d16.1e", 0x2e21329b, 0x0100, 3, 0x0200},
+    {"388d18.1f", 0x61d2d398, 0x0100, 3, 0x0300},
+    {"388j17.16c", 0x13c4e198, 0x0100, 3, 0x0400},
+};
+
+/* MAME trackfld. */
+static const gal_romfile_t trackfld_files[] = {
+    {"a01_e01.bin", 0x2882f6d4, 0x2000, 0, 0x0000}, /* program */
+    {"a02_e02.bin", 0x1743b5ee, 0x2000, 0, 0x2000},
+    {"a03_k03.bin", 0x6c0d1ee9, 0x2000, 0, 0x4000},
+    {"a04_e04.bin", 0x21d6c448, 0x2000, 0, 0x6000},
+    {"a05_e05.bin", 0xf08c7b7e, 0x2000, 0, 0x8000},
+    {"c2_d13.bin", 0x95bf79b6, 0x2000, 4, 0x0000}, /* sound CPU */
+    {"c11_d06.bin", 0x82e2185a, 0x2000, 2, 0x0000}, /* sprites */
+    {"c12_d07.bin", 0x800ff1f1, 0x2000, 2, 0x2000},
+    {"c13_d08.bin", 0xd9faf183, 0x2000, 2, 0x4000},
+    {"c14_d09.bin", 0x5886c802, 0x2000, 2, 0x6000},
+    {"h16_e12.bin", 0x50075768, 0x2000, 1, 0x0000}, /* tiles */
+    {"h15_e11.bin", 0xdda9e29f, 0x2000, 1, 0x2000},
+    {"h14_e10.bin", 0xc2166a5c, 0x2000, 1, 0x4000},
+    {"361b16.f1", 0xd55f30b5, 0x0020, 3, 0x0000}, /* PROMs */
+    {"361b17.b16", 0xd2ba4d32, 0x0100, 3, 0x0020},
+    {"361b18.e15", 0x053e5861, 0x0100, 3, 0x0120},
+    {"c9_d15.bin", 0xf546a56b, 0x2000, 5, 0x0000}, /* speech */
+};
+
+/* MAME yiear (program code I). */
+static const gal_romfile_t yiear_files[] = {
+    {"407_i08.10d", 0xe2d7458b, 0x4000, 0, 0x0000}, /* program */
+    {"407_i07.8d", 0x7db7442e, 0x4000, 0, 0x4000},
+    {"407_c01.6h", 0xb68fd91d, 0x2000, 1, 0x0000}, /* tiles */
+    {"407_c02.7h", 0xd9b167c6, 0x2000, 1, 0x2000},
+    {"407_d05.16h", 0x45109b29, 0x4000, 2, 0x0000}, /* sprites */
+    {"407_d06.17h", 0x1d650790, 0x4000, 2, 0x4000},
+    {"407_d03.14h", 0xe6aa945b, 0x4000, 2, 0x8000},
+    {"407_d04.15h", 0xcc187c22, 0x4000, 2, 0xc000},
+    {"407c10.1g", 0xc283d71f, 0x0020, 3, 0x0000}, /* PROMs */
+    {"407_c09.8b", 0xf75a1539, 0x2000, 4, 0x0000}, /* speech */
+};
+
 #define N(a) ((uint8_t)(sizeof(a) / sizeof((a)[0])))
 
 const gal_game_info_t gal_games[GAL_GAME_COUNT] = {
@@ -924,4 +1135,28 @@ const gal_game_info_t gal_games[GAL_GAME_COUNT] = {
         {0x8000, 0x1000, 0x40, 0x1000}},
     [GAL_GAME_XEVIOUS] = {"Xevious", "XEVIOUS", "xevious", {"xevious.zip"}, xevious_files, N(xevious_files), 11, 0x7b8,
         {0x4000, 0x2000, 0x1000, 0x1000, 0x2000, 0x7000, 0x4000, 0x300, 0x400, 0x400, 0x200}},
+    [GAL_GAME_GBERET] = {"Green Beret", "GREENBERET", "gberet", {"gberet.zip"}, gberet_files, N(gberet_files), 4, 0xf,
+        {0xc000, 0x4000, 0x10000, 0x220}},
+    [GAL_GAME_HYPERSPT] = {"Hyper Sports", "HYPERSPORTS", "hyperspt", {"hyperspt.zip"}, hyperspt_files, N(hyperspt_files), 6, 0x1f,
+        {0xc000, 0x8000, 0x10000, 0x220, 0x4000, 0x2000}},
+    [GAL_GAME_JAILBREK] = {"Jail Break", "JAILBREAK", "jailbrek", {"jailbrek.zip"}, jailbrek_files, N(jailbrek_files), 5, 0xf,
+        {0x8000, 0x8000, 0x10000, 0x240, 0x4000}},
+    [GAL_GAME_PINGPONG] = {"Konami's Ping-Pong", "PINGPONG", "pingpong", {"pingpong.zip"}, pingpong_files, N(pingpong_files), 4, 0xf,
+        {0x8000, 0x2000, 0x2000, 0x220}},
+    [GAL_GAME_MIKIE] = {"Mikie", "MIKIE", "mikie", {"mikie.zip"}, mikie_files, N(mikie_files), 5, 0x1f,
+        {0xa000, 0x4000, 0x10000, 0x500, 0x2000}},
+    [GAL_GAME_MRGOEMON] = {"Mr. Goemon", "MRGOEMON", "mrgoemon", {"mrgoemon.zip"}, mrgoemon_files, N(mrgoemon_files), 4, 0xf,
+        {0x10000, 0x4000, 0x10000, 0x220}},
+    [GAL_GAME_ROADF] = {"Road Fighter", "ROADFIGHTER", "roadf", {"roadf.zip"}, roadf_files, N(roadf_files), 5, 0x1f,
+        {0xc000, 0xc000, 0x8000, 0x220, 0x2000}},
+    [GAL_GAME_SHAOLINS] = {"Shao-lin's Road", "SHAOLINSROAD", "shaolins", {"kicker.zip", "shaolins.zip"}, shaolins_files, N(shaolins_files), 4, 0xf,
+        {0xa000, 0x4000, 0x8000, 0x500}},
+    [GAL_GAME_SBASKETB] = {"Super Basketball", "SUPERBASKETBALL", "sbasketb", {"sbasketb.zip"}, sbasketb_files, N(sbasketb_files), 6, 0x1f,
+        {0xa000, 0x4000, 0xc000, 0x500, 0x2000, 0x2000}},
+    [GAL_GAME_TP84] = {"Time Pilot '84", "TIMEPILOT84", "tp84", {"tp84.zip"}, tp84_files, N(tp84_files), 6, 0x3f,
+        {0x8000, 0x4000, 0x8000, 0x500, 0x2000, 0x2000}},
+    [GAL_GAME_TRACKFLD] = {"Track & Field", "TRACKANDFIELD", "trackfld", {"trackfld.zip"}, trackfld_files, N(trackfld_files), 6, 0x1f,
+        {0xa000, 0x6000, 0x8000, 0x220, 0x2000, 0x2000}},
+    [GAL_GAME_YIEAR] = {"Yie Ar Kung-Fu", "YIEARKUNGFU", "yiear", {"yiear.zip"}, yiear_files, N(yiear_files), 5, 0xf,
+        {0x8000, 0x4000, 0x10000, 0x20, 0x2000}},
 };

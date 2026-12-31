@@ -9,6 +9,7 @@ void splashPage(MenuGfx::Splash &page)
     static const MenuGfx::Credit credits[] = {
         {"Galagino", "Till Harbaum"},
         {"GalaginoPlus", "VirtualClaudioBoy"},
+        {"12 Konami games", "SolverTwins"},
         {"Z80", "MAME, J. Buchmueller"},
         {nullptr, "Andrei I. Holub"},
         {"Pico port", "@frenskefrens"},
@@ -23,7 +24,7 @@ void splashPage(MenuGfx::Splash &page)
     page.picture = &splashPicture;
     page.clip = &splashPictureClip;
     page.title = "Pico-Galagino";
-    page.subtitle = "47 arcade classics";
+    page.subtitle = "59 arcade classics";
     page.credits = credits;
     page.creditCount = sizeof(credits) / sizeof(credits[0]);
     page.link = "github.com/PicoPlus-devel/pico-galagino";

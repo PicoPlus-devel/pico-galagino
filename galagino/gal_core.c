@@ -58,6 +58,18 @@ static const gal_game_ops_t *const game_ops[GAL_GAME_COUNT] = {
     [GAL_GAME_GAPLUS] = &gal_gaplus_ops,
     [GAL_GAME_GYRUSS] = &gal_gyruss_ops,
     [GAL_GAME_XEVIOUS] = &gal_xevious_ops,
+    [GAL_GAME_GBERET] = &gal_gberet_ops,
+    [GAL_GAME_HYPERSPT] = &gal_hyperspt_ops,
+    [GAL_GAME_JAILBREK] = &gal_jailbrek_ops,
+    [GAL_GAME_PINGPONG] = &gal_pingpong_ops,
+    [GAL_GAME_MIKIE] = &gal_mikie_ops,
+    [GAL_GAME_MRGOEMON] = &gal_mrgoemon_ops,
+    [GAL_GAME_ROADF] = &gal_roadf_ops,
+    [GAL_GAME_SHAOLINS] = &gal_shaolins_ops,
+    [GAL_GAME_SBASKETB] = &gal_sbasketb_ops,
+    [GAL_GAME_TP84] = &gal_tp84_ops,
+    [GAL_GAME_TRACKFLD] = &gal_trackfld_ops,
+    [GAL_GAME_YIEAR] = &gal_yiear_ops,
 };
 
 /* ---------------------------------------------------------------------------
@@ -214,6 +226,16 @@ int gal_supported(gal_game_id_t game)
 int gal_has_extra_button(gal_game_id_t game)
 {
     return gal_supported(game) && game_ops[game]->extra_button;
+}
+
+int gal_third_button(gal_game_id_t game)
+{
+    return gal_supported(game) ? game_ops[game]->third_button : GAL_THIRD_NONE;
+}
+
+int gal_landscape(void)
+{
+    return gal.ops && gal.ops->landscape;
 }
 
 int gal_is_large(gal_game_id_t game)
@@ -425,6 +447,11 @@ void GAL_HOT(gal_run_frame)(uint16_t buttons, int16_t *audio, int n)
 
 #define UPRIGHT_X0 ((GAL_CANVAS_W - GAL_W) / 2) /* 48 */
 #define TATE_Y0 ((GAL_CANVAS_H - GAL_W) / 2)    /* 8 */
+/* a game for a horizontal monitor */
+#define LAND_W 256
+#define LAND_H 224
+#define LAND_TOP 16
+#define LAND_Y0 ((GAL_CANVAS_H - LAND_H) / 2)
 
 static uint16_t __attribute__((aligned(4))) band_buf[8 * GAL_H];
 
@@ -533,6 +560,21 @@ void GAL_HOT(gal_render)(gal_orient_t orient, uint16_t *fb, int stride)
     int top, h;
     view_of(&top, &h);
     gal_band_t b = {.buf = band_buf};
+    if (gal.ops->landscape)
+    {
+        /* 256x224 in the middle of the 320x240 canvas */
+        b.x0 = 0;
+        b.w = LAND_W;
+        b.h = 8;
+        for (b.y0 = LAND_TOP; b.y0 < LAND_TOP + LAND_H; b.y0 += 8)
+        {
+            gal.ops->render_band(&b);
+            uint16_t *dst = fb + (b.y0 - LAND_TOP + LAND_Y0) * stride + (stride - LAND_W) / 2;
+            for (int y = 0; y < 8; y++, dst += stride)
+                memcpy(dst, band_buf + y * LAND_W, LAND_W * sizeof(uint16_t));
+        }
+        return;
+    }
     if (orient == GAL_ORIENT_UPRIGHT || orient == GAL_ORIENT_UPRIGHT_FULL)
     {
         const int full = (orient == GAL_ORIENT_UPRIGHT_FULL);
@@ -584,6 +626,15 @@ void gal_render_borders(gal_orient_t orient, uint16_t *fb, int stride)
     int top, h;
     view_of(&top, &h);
     (void)top;
+    if (gal_landscape())
+    {
+        const int x0 = (stride - LAND_W) / 2;
+        fill_rect(fb, stride, 0, 0, stride, LAND_Y0);
+        fill_rect(fb, stride, 0, LAND_Y0 + LAND_H, stride, GAL_CANVAS_H - LAND_Y0 - LAND_H);
+        fill_rect(fb, stride, 0, LAND_Y0, x0, LAND_H);
+        fill_rect(fb, stride, x0 + LAND_W, LAND_Y0, stride - x0 - LAND_W, LAND_H);
+        return;
+    }
     if (orient == GAL_ORIENT_UPRIGHT)
     {
         fill_rect(fb, stride, 0, 0, UPRIGHT_X0, GAL_CANVAS_H);

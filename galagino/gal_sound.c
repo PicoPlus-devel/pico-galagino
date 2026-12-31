@@ -361,46 +361,125 @@ void gal_sn_write(gal_sn_t *c, uint8_t data)
     }
 }
 
-static inline int sn_tick(gal_sn_t *c)
+static inline int sn_level(const gal_sn_t *c)
 {
-    for (int i = 0; i < 3; i++)
-        if (--c->count[i] <= 0)
-        {
-            c->out[i] ^= 1;
-            c->count[i] = c->period[i];
-        }
-    if (--c->count[3] <= 0)
-    {
-        /* white noise taps both bits, periodic noise only the first */
-        const int t1 = (c->rng & c->tap1) != 0;
-        const int t2 = ((c->rng & c->tap2) != 0) && (c->reg[6] & 4);
-        c->rng >>= 1;
-        if (t1 != t2)
-            c->rng |= c->feedback;
-        c->out[3] = c->rng & 1;
-        c->count[3] = c->period[3];
-    }
     return (c->out[0] ? c->vol[0] : 0) + (c->out[1] ? c->vol[1] : 0) + (c->out[2] ? c->vol[2] : 0) +
            (c->out[3] ? c->vol[3] : 0);
 }
 
+/* The volumes stay as they are during a gal_sn_render. A channel at volume 0 is left out of it, and
+ * its counter and output are brought up to date at the end, by sn_silent: a noise channel that a
+ * game never sets up changes at every step, but is not heard. */
+
+/* The steps until the first counter of a channel that is heard runs out */
+static inline int sn_next(const gal_sn_t *c)
+{
+    int n = 1 << 30;
+    for (int i = 0; i < 4; i++)
+        if (c->vol[i] && c->count[i] < n)
+            n = c->count[i];
+    return n < 1 ? 1 : n;
+}
+
+static inline void sn_noise(gal_sn_t *c)
+{
+    /* white noise taps both bits, periodic noise only the first */
+    const int t1 = (c->rng & c->tap1) != 0;
+    const int t2 = ((c->rng & c->tap2) != 0) && (c->reg[6] & 4);
+    c->rng >>= 1;
+    if (t1 != t2)
+        c->rng |= c->feedback;
+}
+
+/* `n` steps, of which only the last one lets counters run out */
+static inline void sn_run(gal_sn_t *c, int n)
+{
+    for (int i = 0; i < 3; i++)
+        if (c->vol[i] && (c->count[i] -= n) <= 0)
+        {
+            c->out[i] ^= 1;
+            c->count[i] = c->period[i];
+        }
+    if (c->vol[3] && (c->count[3] -= n) <= 0)
+    {
+        sn_noise(c);
+        c->out[3] = c->rng & 1;
+        c->count[3] = c->period[3];
+    }
+}
+
+/* `n` steps of channel i, which is not heard */
+static void sn_silent(gal_sn_t *c, int i, int n)
+{
+    const int first = c->count[i] < 1 ? 1 : c->count[i], period = c->period[i] < 1 ? 1 : c->period[i];
+    if (n < first)
+    {
+        c->count[i] -= n;
+        return;
+    }
+    int changes = 1 + (n - first) / period;
+    c->count[i] = c->period[i] - (n - first) % period;
+    if (i < 3)
+    {
+        c->out[i] ^= changes & 1;
+        return;
+    }
+    /* periodic noise repeats itself after 15 changes, once the bits below its tap are gone */
+    if (!(c->reg[6] & 4) && changes > 32)
+        changes = 17 + (changes - 17) % 15;
+    while (changes--)
+        sn_noise(c);
+    c->out[3] = c->rng & 1;
+}
+
+/* A chip's output between two changes: its level, the steps to the next change, counted from the
+ * last one (`all`) and from now (`left`) */
+typedef struct
+{
+    int level, all, left, steps; /* steps: of this gal_sn_render so far */
+} sn_run_t;
+
 void GAL_HOT(gal_sn_render)(gal_sn_t *chips, int nchips, int gain_q8, int16_t *out, int n)
 {
+    sn_run_t run[SN_MAX_CHIPS];
+    for (int k = 0; k < nchips; k++)
+    {
+        run[k].level = sn_level(&chips[k]);
+        run[k].left = run[k].all = sn_next(&chips[k]);
+        run[k].steps = 0;
+    }
     for (int i = 0; i < n; i++)
     {
         int32_t sum = 0;
         for (int k = 0; k < nchips; k++)
         {
             gal_sn_t *c = &chips[k];
+            sn_run_t *const s = &run[k];
             c->phase += c->step;
-            int ticks = (int)(c->phase >> 16);
+            const int ticks = (int)(c->phase >> 16);
             c->phase &= 0xffff;
-            int32_t acc = 0;
-            for (int t = 0; t < ticks; t++)
-                acc += sn_tick(c);
-            int32_t v = ticks ? acc / ticks
-                              : (c->out[0] ? c->vol[0] : 0) + (c->out[1] ? c->vol[1] : 0) +
-                                    (c->out[2] ? c->vol[2] : 0) + (c->out[3] ? c->vol[3] : 0);
+            s->steps += ticks;
+            int32_t v = s->level;
+            if (ticks < s->left)
+                s->left -= ticks;
+            else
+            {
+                /* the average over the steps of this sample */
+                int32_t acc = 0;
+                int t = ticks;
+                while (t >= s->left)
+                {
+                    acc += s->level * (s->left - 1);
+                    t -= s->left;
+                    sn_run(c, s->all);
+                    s->level = sn_level(c);
+                    acc += s->level;
+                    s->left = s->all = sn_next(c);
+                }
+                acc += s->level * t;
+                s->left -= t;
+                v = acc / ticks;
+            }
             sum += c->negate ? -v : v;
         }
         /* the chips' output is one-sided: a DC blocker, y = x - x' + 0.996 y' */
@@ -411,6 +490,12 @@ void GAL_HOT(gal_sn_render)(gal_sn_t *chips, int nchips, int gain_q8, int16_t *o
         sum = (y * gain_q8) >> 8;
         out[i] = (int16_t)(sum > 32767 ? 32767 : sum < -32768 ? -32768 : sum);
     }
+    for (int k = 0; k < nchips; k++)
+        for (int i = 0; i < 4; i++)
+            if (chips[k].vol[i])
+                chips[k].count[i] -= run[k].all - run[k].left;
+            else
+                sn_silent(&chips[k], i, run[k].steps);
 }
 
 /* ---------------------------------------------------------------------------

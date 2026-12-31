@@ -1104,6 +1104,16 @@ void m6809_run(m6809_state *s, int cycles)
             s->icount = 0;
             break;
         }
+        /* a machine that asks for it has its pending interrupts looked at
+         * before every instruction: an NMI, or an IRQ that was masked when
+         * it arrived, instead of waiting for the next m6809_irq */
+        if (s->watch_irq && (s->irq_pending | s->firq_pending | s->nmi_pending))
+        {
+            s->cycles = 0;
+            check_interrupts(s);
+            s->icount -= s->cycles;
+            s->total_cycles += s->cycles;
+        }
         s->icount -= m6809_step(s, 1);
         /* a branch to itself loops until an interrupt, and interrupts arrive
          * only between runs (m6809_irq and friends): the rest of the run.
